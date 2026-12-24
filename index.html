@@ -178,6 +178,7 @@ header p{max-width:62ch}
   </div>
   <div id="moveBar">
     <button class="btn" id="btnGates" aria-expanded="false" aria-controls="gatePanel" hidden>Markers</button>
+    <button class="btn" id="btnCopy" hidden>Edit a copy</button>
     <button class="btn" id="btnSweep">Sweep a cutting plane</button>
     <label class="f" style="flex:1;min-width:140px">Plane position<input type="range" id="rngPlane" min="0" max="1000" value="0" style="width:100%"></label>
     <label class="c" id="pathWrap"><input type="checkbox" id="chkPath"> Show the whole path</label>
@@ -236,7 +237,7 @@ header p{max-width:62ch}
 .key.on span{color:#111}
 </style>
 <nav id="tabs" role="tablist" aria-label="Panels">
-<button role="tab" data-t="score">Score</button><button role="tab" data-t="mixSec">Synth and routing</button><button role="tab" data-t="spaceSec"><span data-g="Galaxy space" data-p="Planet space">Galaxy space</span></button><button role="tab" data-t="evoSec">Tree</button><button role="tab" data-t="mutSec">Let time run</button><button role="tab" data-t="atlas">Library</button><button role="tab" data-t="cmpSec">Compare</button><button role="tab" data-t="savedSec">Saved</button><button role="tab" data-t="about">About</button>
+<button role="tab" data-t="score">Score</button><button role="tab" data-t="mixSec">Synth and routing</button><button role="tab" data-t="spaceSec"><span data-g="Galaxy space" data-p="Planet space">Galaxy space</span></button><button role="tab" data-t="evoSec">Tree</button><button role="tab" data-t="mutSec">Let time run</button><button role="tab" data-t="buildSec">Build</button><button role="tab" data-t="atlas">Library</button><button role="tab" data-t="cmpSec">Compare</button><button role="tab" data-t="savedSec">Saved</button><button role="tab" data-t="about">About</button>
 </nav>
 <section class="panel" id="score">
   <div id="scoreHead">
@@ -442,6 +443,35 @@ header p{max-width:62ch}
     </div>
   </details>
 </section>
+<section class="panel" id="buildSec">
+  <div>
+    <h2>Build a star system</h2>
+    <p class="mute small" style="max-width:92ch">Compose your own suns and planets and hear them. Every body pulls on every other, so a second or third sun can bend, trade or throw out planets. Drag anything in the drawing. Real systems are never changed: you always work on a copy.</p>
+  </div>
+  <div id="edBar"><button class="btn primary" id="btnEdPlay">▶ Play it</button><input type="text" id="edName" aria-label="Name of your system" maxlength="60"><button class="btn" id="btnEdSave">Save</button><button class="btn" id="btnEdSaveAs" hidden>Save as new</button><button class="btn" id="btnEdUndo" disabled>Undo</button><span id="edState" class="mute small"></span><select id="selEdTpl" aria-label="Start from a ready-made system"></select><button class="btn" id="btnEdLoaded">Copy the loaded system</button></div>
+  <div id="edGrid2">
+    <div id="edLeft">
+      <div id="edAddBar"><button class="btn" id="btnEdPlanet">+ Planet</button><button class="btn" id="btnEdStar">+ Star</button><button class="btn" id="btnEdLine">+ Note line</button><button class="btn" id="btnEdZone">+ Note zone</button><span id="edZoomBar"><button class="btn" id="btnEdOut" aria-label="Zoom out">−</button><button class="btn" id="btnEdIn" aria-label="Zoom in">+</button><button class="btn" id="btnEdFit">Fit</button></span></div>
+      <canvas id="edCanvas" tabindex="0" aria-label="Your star system from above. Drag bodies, note lines and zones. The lists beside it change the same things."></canvas>
+      <div id="edFate" role="status"></div>
+      <p class="mute small" style="max-width:92ch;margin:0">A note sounds when a body passes a red line or enters a red circle. Double-click empty space to drop a circle there. Drag empty space to move around, scroll to zoom. Dashed rings are where things start; moving dots are where they are now.</p>
+    </div>
+    <div id="edRight">
+      <div id="edForm"></div>
+      <h3>Suns and planets</h3><div id="edBodies"></div>
+      <h3>What plays the notes</h3><div id="edMarks"></div>
+      <h3>Time</h3>
+      <div id="edTime"><label class="f">One beat is<select id="edBeat"><option value="0.125">⅛ turn of the fastest</option><option value="0.25">¼ turn of the fastest</option><option value="0.5">½ turn of the fastest</option><option value="1">1 turn of the fastest</option><option value="2">2 turns of the fastest</option><option value="4">4 turns of the fastest</option></select></label>
+      <label class="f">Length<select id="edLen"><option value="32">32 beats</option><option value="64">64 beats</option><option value="96">96 beats</option><option value="192">192 beats</option><option value="384">384 beats</option></select></label>
+      <label class="f">Notes fall on<select id="edGrid"><option value="48">Almost exact time</option><option value="12">Twelfths of a beat</option><option value="4">Sixteenths</option><option value="2">Eighths</option><option value="1">Whole beats</option></select></label>
+      <label class="c"><input type="checkbox" id="edCollide"> Bodies can crash into each other</label></div>
+      <h3>Your saved systems</h3><div id="edSaved"></div>
+      <div id="edFiles"><button class="btn" id="btnEdFile">Save as a file</button><button class="btn" id="btnEdOpen">Open a file</button><input type="file" id="edFileIn" accept=".json,application/json" hidden></div>
+      <div id="edMsg" class="mute small" role="status"></div>
+    </div>
+  </div>
+  <details id="edHow"><summary>What the simulation does and leaves out</summary><div class="howBody"><p>It follows Newton’s gravity between all bodies, treated as points, in small steps that shrink when two come close. Two that touch become one. Tides, relativity, gas and light pressure are left out. With three or more bodies of similar mass the outcome is chaotic: the smallest nudge gives a different future and a different tune, so take a result as one possible story, not a forecast.</p><p>A star’s size, heat and light follow from its mass by rules of thumb for ordinary stars. A planet’s size follows from its mass, and its heat from the starlight it gets at the start. In a copy of a real system, unknown masses are guessed from size, and tilts are not in the catalogue. The drawing squeezes far distances when near and far would not both fit.</p></div></details>
+</section>
 <section class="panel" id="savedSec">
   <div>
     <h2>Saved</h2>
@@ -453,7 +483,7 @@ header p{max-width:62ch}
   <h3 style="margin:22px 0 0;font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mute)">Favourites</h3>
   <div id="svFavs"></div>
   <h3 style="margin:22px 0 0;font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mute)">Carry them with you</h3>
-  <p class="mute small" style="max-width:85ch;margin:8px 0 0">A browser keeps this for one site on one machine, so the copy you run from a file and the copy on the web each have their own. Save every piece’s cues and all your favourites to a file to move them, or to keep them safe.</p>
+  <p class="mute small" style="max-width:85ch;margin:8px 0 0">A browser keeps this for one site on one machine, so the copy you run from a file and the copy on the web each have their own. Save every piece’s cues, all your favourites and the star systems you built to a file to move them, or to keep them safe.</p>
   <div id="svFile">
     <button class="btn primary" id="btnSvExport">Save to a file</button>
     <button class="btn" id="btnSvImport">Load from a file</button>
@@ -535,6 +565,7 @@ header p{max-width:62ch}
   <div><h3>Chords</h3><p><span data-g="For each galaxy, the nearest ones in space that come elsewhere on the path play their own notes an octave lower. More neighbours also means a louder note." data-p="Planets within the line-up window, as seen from the star, play together with the one crossing its marker.">For each galaxy, the nearest ones in space that come elsewhere on the path play their own notes an octave lower. More neighbours also means a louder note.</span></p></div>
   <div><h3>Likeness</h3><p><span data-g="Two galaxies are compared by type, colour, brightness and size. “80% alike” means that 80% of random pairs in the catalogue differ more than these two do." data-p="Two planets are compared by radius, mass, year length and temperature. “80% alike” means that 80% of random pairs in the catalogue differ more than these two do.">Two galaxies are compared by type, colour, brightness and size. “80% alike” means that 80% of random pairs in the catalogue differ more than these two do.</span></p></div>
   <div><h3>Distances</h3><p><span data-g="The nearest galaxies have measured distances. The rest are placed by the speed at which they recede (70 km/s per megaparsec), and the stretching this causes inside groups is squeezed out, so depth within a cluster is approximate. The catalogue is far richer in bright and nearby galaxies." data-p="Starting positions come from observed transits or closest approaches where they are published. Small errors in a year add up over time, so treat the alignments as typical, not as today’s sky. Mass is often a minimum or an estimate.">The nearest galaxies have measured distances. The rest are placed by the speed at which they recede (70 km/s per megaparsec), and the stretching this causes inside groups is squeezed out, so depth within a cluster is approximate. The catalogue is far richer in bright and nearby galaxies.</span></p></div>
+  <div><h3>Your own systems</h3><p>The Build tab runs a full gravity simulation, where every sun and planet pulls on every other. Real systems use their published ellipses instead, without tilt or mutual pull.</p></div>
   <div><h3>Sources</h3><p>Galaxies: OpenNGC (CC BY-SA 4.0), with distances from the Local Volume Database (Pace 2025) and dust from Schlegel, Finkbeiner and Davis 1998. Planets: the NASA Exoplanet Archive and the Open Exoplanet Catalogue. Photos: Digitized Sky Survey 2 through CDS hips2fits, loaded only when you are online. Built on <a href="https://github.com/michaelsedbon/protein-fold-music" target="_blank" rel="noopener">Protein fold music</a>.</p></div>
 </section>
 
@@ -658,6 +689,7 @@ window.showTab=function(id){
   if(id==="spaceSec"&&typeof spFocus==="function")try{spFocus();}catch(e){}
   if(id==="cmpSec"&&typeof cmpNear==="function")try{cmpNear();}catch(e){}
   if(id==="atlas"&&typeof atlasFocus==="function")try{atlasFocus();}catch(e){}
+  if(id==="buildSec"&&typeof initEditor==="function"&&typeof cur!=="undefined"&&cur)setTimeout(()=>{initEditor();edRender();},0);
   if(id==="mutSec"&&typeof mutSync==="function"&&typeof cur!=="undefined"&&cur)try{mutSync();}catch(e){}
   if(id==="evoSec"&&typeof evoSync==="function"&&typeof cur!=="undefined"&&cur)try{evoSync();}catch(e){}T.forEach(b=>{const on=b.dataset.t===id,s=document.getElementById(b.dataset.t);b.setAttribute("aria-selected",on);if(s)s.classList.toggle("tabhide",!on);});dispatchEvent(new Event("resize"));};
 T.forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.t)));showTab("score");})();
@@ -665,6 +697,11 @@ T.forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.t)));showTab("scor
 <style>
 #nowName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#picker{display:flex}#picker .btn,#picker select{margin-left:-1px}#selPiece{width:250px;color:var(--ink);border-color:var(--ink)}#btnRand{margin-left:8px!important}#now{align-items:center}#v3tip{position:absolute;z-index:4;pointer-events:none;background:rgba(0,0,0,.92);border:1px solid var(--line);padding:3px 8px;font-size:11.5px;white-space:nowrap}
 #spMain{display:flex;flex-direction:column;gap:8px;min-width:0}#hopBar,#hopBar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px}#spMode{display:flex}#spMode .btn+.btn{margin-left:-1px}#spMode .btn[aria-pressed="true"],#btnHopAuto[aria-pressed="true"]{background:#fff!important;color:#000;border-color:#fff}#btnSpAll{margin-left:auto}#hopBar2 .btn:disabled{opacity:.35;cursor:default}#hopMsg{min-height:17px}
+#edBar,#edAddBar,#edFiles{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#edBar{margin:14px 0 12px}#edName{width:220px}#edName,.edS input[type=text]{text-transform:none}#buildSec>div:first-child{margin-bottom:4px}#selEdTpl{margin-left:auto}#edGrid2{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}#edLeft{display:flex;flex-direction:column;gap:10px;min-width:0}#edZoomBar{margin-left:auto;display:flex;gap:4px}#edCanvas{width:100%;height:clamp(400px,62vh,760px);border:1px solid var(--line);background:#000;touch-action:none;display:block}#edCanvas:focus-visible{outline:1px solid #fff;outline-offset:2px}#edFate{font-size:12.5px;line-height:1.5;color:var(--ink);min-height:19px}#edFate.bad{color:var(--accent)}
+#edRight{display:flex;flex-direction:column;gap:8px;min-width:0}#edRight h3{margin:12px 0 0;font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}#edForm{border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}#edForm h3{margin:0;color:var(--ink)}#edForm p{margin:0}
+.edF{display:grid;grid-template-columns:86px minmax(0,1fr) 74px 62px;gap:8px;align-items:center;font-size:11px}.edF>span{text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-size:10.5px}.edF input[type=range]{width:100%}.edF input[type=number]{width:100%;min-width:0;appearance:textfield;-moz-appearance:textfield}.edF input::-webkit-inner-spin-button{display:none}.edF em{font-style:normal;color:var(--mute);font-size:10.5px;white-space:nowrap}.edS{grid-template-columns:86px minmax(0,1fr)}.edS select,.edS input{width:100%;min-width:0}
+#edBodies,#edMarks,#edSaved{display:flex;flex-direction:column;gap:4px;font-size:12px}.edItem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}.edItem .sprow{width:100%}.edItem .sprow[aria-pressed="true"]{border-color:#fff}.edRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;border:1px solid var(--line);padding:5px 8px}.edRow[aria-current="true"]{border-color:#fff}.edRow b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#edTime{display:flex;flex-wrap:wrap;gap:10px}#edHow{margin-top:16px}
+@media (max-width:1050px){#edGrid2{grid-template-columns:minmax(0,1fr)}#selEdTpl{margin-left:0}}
 #gatePanel{position:absolute;left:var(--gut);top:80px;width:318px;max-height:calc(100% - 130px);overflow:auto;background:rgba(0,0,0,.86);border:1px solid var(--line);padding:10px;z-index:3;display:flex;flex-direction:column;gap:6px;font-size:11px}.gHead{display:flex;justify-content:space-between;text-transform:uppercase;letter-spacing:.1em;font-size:10px}.gHead b{font-weight:500}#gateRows{display:flex;flex-direction:column;gap:4px}.gRow{display:grid;grid-template-columns:9px 50px 98px minmax(0,1fr) 34px;gap:7px;align-items:center}.gRow i{width:9px;height:9px;border-radius:50%!important}.gRow b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gRow select{height:22px;padding:0 2px 0 6px;min-width:0}.gRow input{width:100%;height:20px}.gRow output{text-align:right}.gLine{border-top:1px solid var(--line);padding-top:7px}.gBtns{display:flex;gap:6px}#gateMsg:empty{display:none}
 #world{display:flex;align-self:center}header>div:first-child{align-items:center}#world .btn+.btn{border-left:0}#world .btn[aria-pressed="true"]{background:#fff!important;color:#000;border-color:#fff}
 #selColor{max-width:190px}#scaleBar{position:absolute;left:var(--gut);bottom:58px;font-size:10.5px;letter-spacing:.06em;color:#cfcfcf;pointer-events:none}#scaleBar i{display:block;height:5px;border:1px solid #cfcfcf;border-top:0;margin-bottom:3px}
@@ -850,6 +887,7 @@ section.panel>p.small{max-width:96ch!important}
 <script src="vendor/OrbitControls.js"></script>
 <script src="data/library.js"></script>
 <script src="universe.js"></script>
+<script src="editor.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -1476,7 +1514,7 @@ function svUI(){
   }
 }
 function svExport(){
-  const data={app:"music-of-the-spheres",v:2,saved:new Date().toISOString(),cues:cueMap,favs:favs,marks:MARKS};
+  const data={app:"music-of-the-spheres",v:2,saved:new Date().toISOString(),cues:cueMap,favs:favs,marks:MARKS,systems:MADE};
   const blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
   const u=URL.createObjectURL(blob), a=document.createElement("a");
   a.href=u; a.download="music-of-the-spheres-saves.json"; document.body.append(a); a.click(); a.remove();
@@ -1507,6 +1545,7 @@ function svImport(file){
       if(any) np++;
     }
     for(const f of inF){ if(!f||!f.ref) continue; if(favs.some(x=>sameRef(x.ref,f.ref))) continue; favs.push(f); addedF++; }
+    if(d.systems&&typeof d.systems==="object"){ if($("selSvMode").value==="replace") MADE={}; for(const k in d.systems) if(!MADE[k]) try{ const q=d.systems[k]; MADE[k]={id:k,name:String(q.name).slice(0,60),sys:edClean(q.sys),when:+q.when||Date.now()}; }catch(e){} madeStore(); const L=libOf("p"); for(let i=L.length-1;i>=0;i--) if(L[i].made) L.splice(i,1); L.push(...madeAll()); buildAtlas(); pieceList(); if(ED.ready) edSaveUI(); }
     if(d.marks&&typeof d.marks==="object"){ if($("selSvMode").value==="replace") MARKS={}; for(const k in d.marks) if(!MARKS[k]) MARKS[k]=d.marks[k]; STORE.set("marks",MARKS); if(cur.sys) regate(); }
     cueStore(); STORE.set("favs",favs);
     cueUI(); favUI(); svUI();
@@ -1686,6 +1725,7 @@ const HELP={
   btnAudioOut:"Browsers hide device names until you allow audio access once. This asks for that, then lists the outputs.",
   selColor:"What the colours mean. Real colour is measured starlight for galaxies and temperature for planets. Difference shows how unlike the pinned one each of them is, from green for alike to red for very different.",
   btnHopAuto:"Keeps hopping to a similar one, never the same twice, while the music plays. Your route is the red line.",
+  btnCopy:"Opens this system in the Build tab as a copy you can change. The real one stays as it is.",
   btnGates:"A planet plays each time it passes one of its markers. Set how many it has, evenly spaced around its orbit, and turn them to shift when its notes fall. More markers, more notes: the planet keeps its real speed. Your settings are remembered for each star. Cues point at step numbers, so they shift when markers change.",
   btnRand:"Loads a random galaxy's surroundings or look-alikes, or a random planetary system. Use the arrows and the list beside it to go through the pieces. The arrows stay within the kind you last chose in the Library.",
   selLook:"Survey map follows the way research maps show this data: points of light, with the crowding around them as a glow. Portraits draws each galaxy's catalogued type, far larger than life.",
@@ -1911,7 +1951,7 @@ function frame(t){
   if(heat){const k=Math.exp(-dt*(sw.active?2.2:3.2));for(let j=0;j<heat.length;j++)heat[j]*=k; if(!playing&&!sw.active) heat[i]=Math.max(heat[i],0.85);}
   paintTube(pos!==lastPos||sw.active);
   const pulse=1+0.18*Math.sin(t/110); glow.material.opacity=playing?0.75*pulse:0.6;
-  controls.autoRotate=S.spin&&!sw.active&&!matchMedia("(prefers-reduced-motion:reduce)").matches; controls.update(); viewFrame(); renderer.render(scene,camera); if(curBall){XV.copy(curBall.position).project(camera);const b=renderer.domElement;$("xh").style.top=Math.round((1-XV.y)/2*b.clientHeight)+"px";$("xv").style.left=Math.round((XV.x+1)/2*b.clientWidth)+"px";} spFrame();
+  controls.autoRotate=S.spin&&!sw.active&&!matchMedia("(prefers-reduced-motion:reduce)").matches; controls.update(); viewFrame(); renderer.render(scene,camera); if(curBall){XV.copy(curBall.position).project(camera);const b=renderer.domElement;$("xh").style.top=Math.round((1-XV.y)/2*b.clientHeight)+"px";$("xv").style.left=Math.round((XV.x+1)/2*b.clientWidth)+"px";} spFrame(); edFrame();
   if(pos!==lastPos||playing||sw.active){drawCmap();drawOver();drawRoll();lastPos=pos;}
 }
 

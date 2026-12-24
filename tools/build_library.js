@@ -6,7 +6,7 @@ const fs=require("fs"),path=require("path"),vm=require("vm"),R=path.join(__dirna
 const ctx={window:{},console,Math,localStorage:{getItem:()=>null},performance}; ctx.globalThis=ctx; vm.createContext(ctx);
 const html=fs.readFileSync(path.join(R,"index.html"),"utf8"), need=n=>{ const m=html.match(new RegExp("function "+n+"\\(.*","m")); return m[0]; };
 const run=s=>vm.runInContext(s,ctx); for(const f of ["data/galaxies.js","data/planets.js"]) run(fs.readFileSync(path.join(R,f),"utf8")); run('"use strict";'+need("rng32")+"\n"+need("hash"));
-run("window.LIBRARY={g:[],p:[]};"+fs.readFileSync(path.join(R,"universe.js"),"utf8")+";globalThis.U={GAL,PLA,SYS,FI,item,build,near6,envOf,typeName,fx,fmtDays,ratioNear,gIdx,pIdx,med,PICKS,scXY,idxOf,lg};");
+run("window.LIBRARY={g:[],p:[]};"+fs.readFileSync(path.join(R,"universe.js"),"utf8")+";const madeAll=()=>[];"+";globalThis.U={GAL,PLA,SYS,FI,item,build,near6,envOf,typeName,fx,fmtDays,ratioNear,gIdx,pIdx,med,PICKS,scXY,idxOf,lg};");
 const U=ctx.U,G=U.GAL,P=U.PLA,out={g:[],p:[]},seen={g:new Map(),p:new Map()};
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9+]+/g,"-"), short=k=>G.m[k]||G.n[k];
 function put(w,id,name,cls,spec,note){ const key=spec.t+"|"+(spec.k!=null&&w==="g"?U.idxOf("g",spec.k):(spec.k||spec.s)+(spec.only||""))+"|"+(spec.t==="nb"?(spec.R?"r":"n"):""); const old=seen[w].get(key); if(old){ if(old.cls!==cls&&!(old.also||[]).includes(cls)) (old.also=old.also||[]).push(cls); return old; }

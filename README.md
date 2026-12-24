@@ -64,6 +64,25 @@ position or silence of each planet. The planets keep their real speeds throughou
 - **Compare**: two pieces side by side in 3D, every member on every measured scale,
   and the second one playing along as a bell.
 
+## Build your own star system
+
+The **Build** tab is an editor. Add suns and planets, set mass, distance, stretch and
+tilt, or drag them. Any body can also be given a free position and speed, which is how
+true three-body systems are made. Place **note lines** (play when a body sweeps past)
+and **note zones** (play when a body enters), for everyone or one body, following the
+body's own pitch or fixed to a note. Changes are heard at once while it plays.
+
+- **Save** keeps a system in this browser and in the Library under *Made by you*.
+  *Save as a file* moves one system; *Saved > Save to a file* carries all of them.
+- **Copy the loaded system**, or *Edit a copy* under the 3D view, starts from a real
+  system. The original is never changed.
+- Here every body pulls on every other: Newtonian point masses, Dormand-Prince 5(4)
+  with adaptive steps and a relative tolerance of 1e-9. No tides, relativity or gas.
+  Bodies that touch merge. With several similar masses the outcome is chaotic, so it is
+  one possible future, not a forecast.
+- Real systems elsewhere in the app keep their published ellipses, flat and without
+  mutual pull. An orbit with no published eccentricity is drawn as a circle.
+
 ## How galaxies are drawn
 
 **Survey map** follows the conventions of published maps of the local universe:
@@ -80,6 +99,7 @@ not detected filaments. **Portraits** draws each galaxy's catalogued type instea
 |---|---|
 | `index.html` | The page and the shared engine: synth, MIDI, Ableton, score, looping |
 | `universe.js` | Everything about galaxies and planets |
+| `editor.js` | The Build tab: gravity simulation, editor and saved systems |
 | `data/` | The catalogues, and [their licences](data/LICENSE.md) |
 | `tools/build_universe.py` | Rebuilds the catalogues in `data/` from their sources |
 | `tools/build_library.js` | Chooses the library from the catalogues, by the rules written in it |
