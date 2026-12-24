@@ -8,7 +8,8 @@ feeds them has changed from proteins to the universe.
 ## Run it
 
 Open `index.html` in Chrome, Edge or Firefox. Double-clicking works; nothing is
-installed. For Ableton Live, follow [SETUP.md](SETUP.md).
+installed. For Ableton Live, follow [SETUP.md](SETUP.md). It can share one Live set with
+the other apps of this family: [SEVERAL_APPS.md](SEVERAL_APPS.md).
 
 **Galaxies / Planets**, beside the title, switches worlds. Each remembers where you were.
 
@@ -20,7 +21,7 @@ installed. For Ableton Live, follow [SETUP.md](SETUP.md).
 - Click a faint galaxy in the 3D view to travel to it.
 - **Galaxy space / Planet space**: click any dot to jump there and play it. Hop to a
   similar one, jump somewhere different, go back, or let it wander by itself.
-- **Library** holds about 500 pieces in 24 kinds, and finds anything else by name.
+- **Library** holds over 600 pieces in 26 kinds, and finds anything else by name.
 
 ## How the idea carries over
 
@@ -83,6 +84,28 @@ body's own pitch or fixed to a note. Changes are heard at once while it plays.
 - Real systems elsewhere in the app keep their published ellipses, flat and without
   mutual pull. An orbit with no published eccentricity is drawn as a circle.
 
+## Known three-body solutions
+
+The **Three bodies** tab plays 109 starts for three bodies: 105 published solutions that
+repeat, from Euler's lines (1767) and Lagrange's triangles (1772) through Broucke's
+orbits (1975), the figure of eight and the named orbits of 2013, to the computer
+catalogues of Li and Liao (2017 to 2025), and four that never repeat, for contrast.
+
+- `tools/build_known.js` runs each repeating orbit once round in the app's own simulator
+  and keeps it only if every body returns to within 0.001 of its start (in units where
+  the bodies start about 1 apart; the worst one kept misses by 0.0009).
+- That one turn is then repeated. Left to run, most would drift apart, in a computer and
+  in space. Change any body in Build and the full simulation takes over.
+- Euler's and Lagrange's are computed from their equations. Broucke's starting numbers
+  were entered by hand and confirmed only by the return test, not against his paper.
+
+## Star systems from fiction
+
+The **Fiction** tab holds 17 systems from books, films and games: Nightfall, Helliconia,
+Rocheworld, Dune, Pern, Mesklin, Trisolaris, Star Wars, Firefly, Battlestar Galactica, Star
+Trek, Avatar, Counter-Earth and Kerbal Space Program. Every card separates what the source
+gives from what was filled in, and links to where the numbers came from.
+
 ## How galaxies are drawn
 
 **Survey map** follows the conventions of published maps of the local universe:
@@ -100,9 +123,11 @@ not detected filaments. **Portraits** draws each galaxy's catalogued type instea
 | `index.html` | The page and the shared engine: synth, MIDI, Ableton, score, looping |
 | `universe.js` | Everything about galaxies and planets |
 | `editor.js` | The Build tab: gravity simulation, editor and saved systems |
+| `known.js` | The Three bodies and Fiction tabs |
 | `data/` | The catalogues, and [their licences](data/LICENSE.md) |
 | `tools/build_universe.py` | Rebuilds the catalogues in `data/` from their sources |
 | `tools/build_library.js` | Chooses the library from the catalogues, by the rules written in it |
+| `tools/build_known.js` | Rebuilds `data/known.js` from the published tables, and checks each orbit |
 | `tools/mac-setup.sh` | Sets up a Mac for Ableton |
 | `vendor/` | three.js r128 (MIT) |
 

@@ -127,12 +127,13 @@ header p{max-width:62ch}
     <button class="btn" id="btnCueSave">Save cue</button>
   </div>
   <div class="grp" id="grpIO" role="group" aria-label="Link and export" data-k="I/O">
-    <button class="btn primary" id="btnAbleton" type="button" aria-pressed="false" hidden>Ableton mode</button><button class="btn" id="btnSilent" type="button" aria-pressed="false" hidden>App sound on</button>
+    <button class="btn primary" id="btnAbleton" type="button" aria-pressed="false" hidden>Ableton mode</button><label class="f" id="chanBox" hidden>MIDI channels<select id="selChan"></select></label><button class="btn" id="btnSilent" type="button" aria-pressed="false" hidden>App sound on</button>
     <button class="btn" id="btnLink" type="button" aria-expanded="false" aria-controls="midiGrp">MIDI / audio link</button>
     <button class="btn" id="btnMidi" hidden>Save MIDI (.zip)</button>
   </div>
   <div id="abPanel" hidden>
     <div class="abHead"><b>Ableton mode</b><i id="abDot" aria-hidden="true"></i><span id="abState" class="mute"></span><label class="abPortLbl">Port <select id="abPortSel"></select></label><button class="btn" id="abClose" type="button" style="margin-left:0">Close</button></div>
+    <div id="abRoute"><div id="abChans" role="group" aria-label="MIDI channel of each voice"></div><label class="f">Send notes on<select id="selAbOut"></select></label><p id="abClash" class="small" role="status"></p></div>
     <div id="abSteps"></div>
   </div>
   <span id="midiMsg" class="mute" role="status"></span>
@@ -237,7 +238,7 @@ header p{max-width:62ch}
 .key.on span{color:#111}
 </style>
 <nav id="tabs" role="tablist" aria-label="Panels">
-<button role="tab" data-t="score">Score</button><button role="tab" data-t="mixSec">Synth and routing</button><button role="tab" data-t="spaceSec"><span data-g="Galaxy space" data-p="Planet space">Galaxy space</span></button><button role="tab" data-t="evoSec">Tree</button><button role="tab" data-t="mutSec">Let time run</button><button role="tab" data-t="buildSec">Build</button><button role="tab" data-t="atlas">Library</button><button role="tab" data-t="cmpSec">Compare</button><button role="tab" data-t="savedSec">Saved</button><button role="tab" data-t="about">About</button>
+<button role="tab" data-t="score">Score</button><button role="tab" data-t="mixSec">Synth and routing</button><button role="tab" data-t="spaceSec"><span data-g="Galaxy space" data-p="Planet space">Galaxy space</span></button><button role="tab" data-t="evoSec">Tree</button><button role="tab" data-t="mutSec">Let time run</button><button role="tab" data-t="buildSec">Build</button><button role="tab" data-t="threeSec">Three bodies</button><button role="tab" data-t="ficSec">Fiction</button><button role="tab" data-t="atlas">Library</button><button role="tab" data-t="cmpSec">Compare</button><button role="tab" data-t="savedSec">Saved</button><button role="tab" data-t="about">About</button>
 </nav>
 <section class="panel" id="score">
   <div id="scoreHead">
@@ -288,7 +289,7 @@ header p{max-width:62ch}
 <section class="panel" id="mixSec">
   <div>
     <h2>Synth, effects and routing</h2>
-    <p class="mute small" style="max-width:90ch">Each voice has its own synth and channel strip. Out decides where a voice goes: the built-in synth, MIDI, or both. Delay and Reverb are shared effects that each strip sends into. On MIDI, the voices use channels 1 to 4 and drums use channel 10 with standard drum notes.</p>
+    <p class="mute small" style="max-width:90ch">Each voice has its own synth and channel strip. Out decides where a voice goes: the built-in synth, MIDI, or both. Delay and Reverb are shared effects that each strip sends into. On MIDI, each voice goes out on the channel shown beside its name, chosen in the I/O box at the top. Drums use standard drum notes.</p>
   </div>
   <div id="strips"></div>
   <div id="fxRow"></div>
@@ -492,6 +493,25 @@ header p{max-width:62ch}
     <span id="svMsg" class="mute small"></span>
   </div>
 </section>
+<section class="panel" id="threeSec">
+  <div>
+    <h2>Known three-body solutions</h2>
+    <p class="mute small" style="max-width:92ch">Three suns pulling on each other almost never repeat. These are the exceptions, found between 1767 and 2025: exact starts from which the three come back to where they began and go round again. Each sun has its own voice, low, middle or high, and sounds a note whenever it passes a red line. Every one can be opened in Build as a copy.</p>
+  </div>
+  <div class="kBar"><input type="search" id="t3Find" placeholder="Find a name, year or weight" aria-label="Find a solution"><button class="btn" id="btnT3Rnd">Surprise me</button></div>
+  <div id="t3Chips" class="kChips"></div>
+  <div id="t3List"></div>
+  <details class="kHow"><summary>How exact these are</summary><div class="howBody"><p>Every repeating orbit here was run once round by this app’s own simulator and kept only if all three suns came back to within a thousandth of their starting distance. That one turn is then repeated. Without this, most would drift apart after a while, because the smallest rounding error grows. A real trio on most of these paths would do the same.</p><p>Distances, masses and times are scaled to Sun masses and Earth–Sun distances, which changes the size but not the shape. The suns are points, with no crashes, tides or relativity.</p></div></details>
+</section>
+<section class="panel" id="ficSec">
+  <div>
+    <h2>Star systems from fiction</h2>
+    <p class="mute small" style="max-width:92ch">Worlds from books, films and games whose orbits were written down well enough to run. Each card says which numbers come from the source and which had to be filled in. Gravity is the same as in Build, so some of these systems hold and some fall apart.</p>
+  </div>
+  <div class="kBar"><input type="search" id="fcFind" placeholder="Find a world, title or author" aria-label="Find a fictional system"><button class="btn" id="btnFcRnd">Surprise me</button></div>
+  <div id="fcChips" class="kChips"></div>
+  <div id="fcList"></div>
+</section>
 <section class="panel" id="atlas">
   <div>
     <h2>Library</h2>
@@ -566,7 +586,8 @@ header p{max-width:62ch}
   <div><h3>Likeness</h3><p><span data-g="Two galaxies are compared by type, colour, brightness and size. “80% alike” means that 80% of random pairs in the catalogue differ more than these two do." data-p="Two planets are compared by radius, mass, year length and temperature. “80% alike” means that 80% of random pairs in the catalogue differ more than these two do.">Two galaxies are compared by type, colour, brightness and size. “80% alike” means that 80% of random pairs in the catalogue differ more than these two do.</span></p></div>
   <div><h3>Distances</h3><p><span data-g="The nearest galaxies have measured distances. The rest are placed by the speed at which they recede (70 km/s per megaparsec), and the stretching this causes inside groups is squeezed out, so depth within a cluster is approximate. The catalogue is far richer in bright and nearby galaxies." data-p="Starting positions come from observed transits or closest approaches where they are published. Small errors in a year add up over time, so treat the alignments as typical, not as today’s sky. Mass is often a minimum or an estimate.">The nearest galaxies have measured distances. The rest are placed by the speed at which they recede (70 km/s per megaparsec), and the stretching this causes inside groups is squeezed out, so depth within a cluster is approximate. The catalogue is far richer in bright and nearby galaxies.</span></p></div>
   <div><h3>Your own systems</h3><p>The Build tab runs a full gravity simulation, where every sun and planet pulls on every other. Real systems use their published ellipses instead, without tilt or mutual pull.</p></div>
-  <div><h3>Sources</h3><p>Galaxies: OpenNGC (CC BY-SA 4.0), with distances from the Local Volume Database (Pace 2025) and dust from Schlegel, Finkbeiner and Davis 1998. Planets: the NASA Exoplanet Archive and the Open Exoplanet Catalogue. Photos: Digitized Sky Survey 2 through CDS hips2fits, loaded only when you are online. Built on <a href="https://github.com/michaelsedbon/protein-fold-music" target="_blank" rel="noopener">Protein fold music</a>.</p></div>
+  <div><h3>Known solutions and fiction</h3><p>Three bodies holds published solutions of the three-body problem; each was checked to return to its start. Fiction holds star systems from books, films and games, with the guessed numbers marked on each card. Neither is mixed into the maps or comparisons of real planets.</p></div>
+  <div><h3>Sources</h3><p>Galaxies: OpenNGC (CC BY-SA 4.0), with distances from the Local Volume Database (Pace 2025) and dust from Schlegel, Finkbeiner and Davis 1998. Planets: the NASA Exoplanet Archive and the Open Exoplanet Catalogue. Three-body orbits: Euler, Lagrange, Broucke, Moore, Šuvakov and Dmitrašinović, and the catalogues of Xiaoming Li and Shijun Liao (2017 to 2025). Photos: Digitized Sky Survey 2 through CDS hips2fits, loaded only when you are online. Built on <a href="https://github.com/michaelsedbon/protein-fold-music" target="_blank" rel="noopener">Protein fold music</a>.</p></div>
 </section>
 
 <style>
@@ -585,7 +606,7 @@ h3{text-transform:uppercase;letter-spacing:.08em;font:500 11px var(--mono)!impor
 #nowName{font:400 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .tag{border:0;padding:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .small{font-size:11.5px}
-.btn,select,input[type=text],input[type=number]{background:#000!important;border:1px solid var(--line);text-transform:uppercase;letter-spacing:.1em;font-size:11px}
+.btn,select,input[type=text],input[type=search],input[type=number]{background:#000!important;border:1px solid var(--line);text-transform:uppercase;letter-spacing:.1em;font-size:11px}
 .btn:hover{border-color:var(--ink)}
 .btn.primary{color:var(--ink);border-color:var(--ink);font-weight:500}
 .btn.primary:hover{background:var(--ink)!important;color:#000}
@@ -636,6 +657,7 @@ a{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){#btnAbleton[aria-pressed="false"]{animation:none;border-color:var(--accent);color:var(--accent)}}
 #btnSilent.off{color:var(--accent);border-color:var(--accent)}
 #abState.warn{color:var(--accent)}
+#abRoute{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end}#abChans{display:flex;flex-wrap:wrap;gap:8px}#abChans select{min-width:64px}#abClash{flex-basis:100%;margin:0;color:var(--accent)}#abClash:empty{display:none}#chanBox.clash select{border-color:var(--accent);color:var(--accent)}
 #abPanel{grid-column:1/-1;border:1px solid var(--ink);padding:12px 14px;display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .abPortLbl{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.14em}
 .abPortLbl select{font:inherit;letter-spacing:0;text-transform:none}
@@ -690,6 +712,7 @@ window.showTab=function(id){
   if(id==="cmpSec"&&typeof cmpNear==="function")try{cmpNear();}catch(e){}
   if(id==="atlas"&&typeof atlasFocus==="function")try{atlasFocus();}catch(e){}
   if(id==="buildSec"&&typeof initEditor==="function"&&typeof cur!=="undefined"&&cur)setTimeout(()=>{initEditor();edRender();},0);
+  if((id==="threeSec"||id==="ficSec")&&typeof knShow==="function"&&typeof cur!=="undefined"&&cur)setTimeout(()=>knShow(id),0);
   if(id==="mutSec"&&typeof mutSync==="function"&&typeof cur!=="undefined"&&cur)try{mutSync();}catch(e){}
   if(id==="evoSec"&&typeof evoSync==="function"&&typeof cur!=="undefined"&&cur)try{evoSync();}catch(e){}T.forEach(b=>{const on=b.dataset.t===id,s=document.getElementById(b.dataset.t);b.setAttribute("aria-selected",on);if(s)s.classList.toggle("tabhide",!on);});dispatchEvent(new Event("resize"));};
 T.forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.t)));showTab("score");})();
@@ -701,6 +724,9 @@ T.forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.t)));showTab("scor
 #edRight{display:flex;flex-direction:column;gap:8px;min-width:0}#edRight h3{margin:12px 0 0;font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}#edForm{border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}#edForm h3{margin:0;color:var(--ink)}#edForm p{margin:0}
 .edF{display:grid;grid-template-columns:86px minmax(0,1fr) 74px 62px;gap:8px;align-items:center;font-size:11px}.edF>span{text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-size:10.5px}.edF input[type=range]{width:100%}.edF input[type=number]{width:100%;min-width:0;appearance:textfield;-moz-appearance:textfield}.edF input::-webkit-inner-spin-button{display:none}.edF em{font-style:normal;color:var(--mute);font-size:10.5px;white-space:nowrap}.edS{grid-template-columns:86px minmax(0,1fr)}.edS select,.edS input{width:100%;min-width:0}
 #edBodies,#edMarks,#edSaved{display:flex;flex-direction:column;gap:4px;font-size:12px}.edItem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}.edItem .sprow{width:100%}.edItem .sprow[aria-pressed="true"]{border-color:#fff}.edRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;border:1px solid var(--line);padding:5px 8px}.edRow[aria-current="true"]{border-color:#fff}.edRow b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#edTime{display:flex;flex-wrap:wrap;gap:10px}#edHow{margin-top:16px}
+.kBar{display:flex;gap:8px;margin:14px 0 10px}.kBar input{width:270px;text-transform:none}.kChips{display:flex;flex-wrap:wrap;gap:6px}#threeSec h3,#ficSec h3{margin:26px 0 4px;font:500 11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}#threeSec h3+p,#ficSec h3+p{margin:0}
+.kGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:10px}#ficSec .kGrid{grid-template-columns:repeat(auto-fill,minmax(430px,1fr))}.kCard{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;border:1px solid var(--line);background:#000;padding:10px;align-items:start}.kCard[aria-current="true"]{border-color:#fff}.kCard canvas{width:132px;height:132px;display:block;background:#000;cursor:pointer}.kCard h4{margin:0;font-weight:500;font-size:14px;line-height:1.3}.kCard p{margin:5px 0 0;font-size:12px;line-height:1.45}.kCard .kWho{margin-top:2px;color:var(--mute);font:11px/1.4 var(--mono)}.kSrc b{font-weight:500;color:var(--ink)}.kSrc{color:var(--mute)}.kBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.kHow{margin-top:18px}.kBtns a.btn{display:inline-flex;align-items:center;text-decoration:none}.kBar input{color:var(--ink)}
+@media (max-width:560px){.kGrid,#ficSec .kGrid{grid-template-columns:minmax(0,1fr)}.kCard{grid-template-columns:88px minmax(0,1fr)}.kCard canvas{width:88px;height:88px}.kBar input{flex:1;width:auto;min-width:0}}
 @media (max-width:1050px){#edGrid2{grid-template-columns:minmax(0,1fr)}#selEdTpl{margin-left:0}}
 #gatePanel{position:absolute;left:var(--gut);top:80px;width:318px;max-height:calc(100% - 130px);overflow:auto;background:rgba(0,0,0,.86);border:1px solid var(--line);padding:10px;z-index:3;display:flex;flex-direction:column;gap:6px;font-size:11px}.gHead{display:flex;justify-content:space-between;text-transform:uppercase;letter-spacing:.1em;font-size:10px}.gHead b{font-weight:500}#gateRows{display:flex;flex-direction:column;gap:4px}.gRow{display:grid;grid-template-columns:9px 50px 98px minmax(0,1fr) 34px;gap:7px;align-items:center}.gRow i{width:9px;height:9px;border-radius:50%!important}.gRow b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gRow select{height:22px;padding:0 2px 0 6px;min-width:0}.gRow input{width:100%;height:20px}.gRow output{text-align:right}.gLine{border-top:1px solid var(--line);padding-top:7px}.gBtns{display:flex;gap:6px}#gateMsg:empty{display:none}
 #world{display:flex;align-self:center}header>div:first-child{align-items:center}#world .btn+.btn{border-left:0}#world .btn[aria-pressed="true"]{background:#fff!important;color:#000;border-color:#fff}
@@ -721,7 +747,7 @@ T.forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.t)));showTab("scor
 body{padding:0}
 
 /* controls on one height */
-.btn,select,input[type=text],input[type=number]{height:var(--ctl);padding:0 10px;line-height:1;white-space:nowrap}
+.btn,select,input[type=text],input[type=search],input[type=number]{height:var(--ctl);padding:0 10px;line-height:1;white-space:nowrap}
 label.btn{display:inline-flex;align-items:center}
 select{padding:0 4px 0 8px}
 input[type=range]{height:var(--ctl);margin:0}
@@ -887,7 +913,9 @@ section.panel>p.small{max-width:96ch!important}
 <script src="vendor/OrbitControls.js"></script>
 <script src="data/library.js"></script>
 <script src="universe.js"></script>
+<script src="data/known.js"></script>
 <script src="editor.js"></script>
+<script src="known.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -1060,11 +1088,35 @@ function applyMix(){
 const hz=m=>440*Math.pow(2,(m-69)/12);
 let midiAccess=null, midiOut=null;
 const midiOK=!!navigator.requestMIDIAccess&&window.top===window.self;
+/* ---------- MIDI channels. Several of these apps can share one cable if each keeps to its own set. ---------- */
+const CHSETS={A:[1,2,3,4,10],B:[5,6,7,8,11],C:[12,13,14,15,16]}, CHAN_DEFAULT="C", CHVOICE=["Melody","Chords","Bass","Second piece","Drums"]; // protein-fold-music is A, i_follow_rivers is B
+let chans=(()=>{ let v=null; try{ v=JSON.parse(sessionStorage.getItem("mots.chans")||localStorage.getItem("mots.chans")); }catch(e){} return v&&Array.isArray(v.ch)&&v.ch.length===5&&v.ch.every(c=>Number.isInteger(c)&&c>=1&&c<=16)?{set:String(v.set),ch:v.ch}:{set:CHAN_DEFAULT,ch:CHSETS[CHAN_DEFAULT].slice()}; })();
+const chanSay=()=>chans.ch.every(c=>c===chans.ch[0])?"Every voice on channel "+chans.ch[0]+".":CHVOICE.map((n,i)=>(i?n.toLowerCase():n)+" "+chans.ch[i]).join(", ")+".";
+function setChans(set,ch){
+  if(midiOut) notesOff(); chans={set,ch:ch.slice()}; clash.hits=[]; clash.ch=0; // what was just sent is still remembered, so its echo is not mistaken for another app
+  STORE.set("chans",chans); try{ sessionStorage.setItem("mots.chans",JSON.stringify(chans)); }catch(e){} // the window remembers its own, so two windows of this app can differ
+  chanUI(); buildMixer(); if(abOn) abSteps(STORE.get("abPort2","")||"this port"); if(midiAccess) $("midiMsg").textContent=chanSay();
+}
+function chanUI(){
+  const e=$("selChan"); if(!e.options.length){ for(const k in CHSETS) e.add(new Option("Set "+k+" · "+CHSETS[k].join(", ").replace("12, 13, 14, 15, 16","12–16").replace(/^(\d), \d, \d, (\d)/,"$1–$2"),k)); for(let c=1;c<=16;c++) e.add(new Option("All on "+c,"one"+c)); e.add(new Option("Custom","custom")); }
+  e.value=chans.set; if(!e.value) e.value="custom";
+  const W=$("abChans"); W.textContent=""; CHVOICE.forEach((n,i)=>{ const l=document.createElement("label"),q=document.createElement("select"); l.className="f"; q.id="selCh"+i; for(let c=1;c<=16;c++) q.add(new Option(c,c)); q.value=chans.ch[i]; q.addEventListener("change",()=>{ const c=chans.ch.slice(); c[i]=+q.value; setChans("custom",c); }); l.append(n,q); W.append(l); });
+  clashUI();
+}
+/* Everything on the cable comes back to every app on it. A note on one of our channels that we did not send means someone else is using that channel. */
+const sentNotes=new Map(), clash={hits:[],ch:0,at:0};
+function noteSent(ch,n,ts){ const k=ch*128+n; let a=sentNotes.get(k); if(!a) sentNotes.set(k,a=[]); a.push(ts); if(a.length>24) a.shift(); }
+const oneCable=()=>!!midiIn&&!!midiOut&&abNm(midiIn)===abNm(midiOut); // on a second cable, the same channel number on the first one is no clash
+function noteHeard(ch,n,ts){ if(!oneCable()||!chans.ch.includes(ch+1)) return; const a=sentNotes.get(ch*128+n)||[], i=a.findIndex(t=>ts-t>-60&&ts-t<1500); if(i>=0){ a.splice(i,1); return; }
+  clash.hits=clash.hits.filter(t=>ts-t<3000); clash.hits.push(ts); if(clash.hits.length>=3){ const fresh=clash.ch!==ch+1; clash.ch=ch+1; clash.at=performance.now(); if(fresh) clashUI(); } }
+function clashUI(){ if(clash.ch&&performance.now()-clash.at>6000) clash.ch=0; $("chanBox").classList.toggle("clash",!!clash.ch); $("abClash").textContent=clash.ch?"Something else is also playing on channel "+clash.ch+". Give this app another set of channels.":""; }
+function notesOff(){ if(!midiOut) return; try{ midiOut.clear&&midiOut.clear(); for(const c of new Set(chans.ch)) midiOut.send([0xB0|c-1,123,0]); }catch(e){} }
 let clkT=0, clkRun=false; // MIDI clock: 24 pulses per beat, scheduled slightly ahead
 const toMs=t=>performance.now()+Math.max(0,t-ctx.currentTime)*1000;
-function midiPanic(){ if(!midiOut) return; try{ midiOut.clear&&midiOut.clear(); for(const ch of [0,1,2,3,9]) midiOut.send([0xB0|ch,123,0]); if(clkRun){midiOut.send([0xFC]);clkRun=false;} }catch(e){} }
+function midiPanic(){ if(!midiOut) return; notesOff(); try{ if(clkRun){midiOut.send([0xFC]);clkRun=false;} }catch(e){} }
 function clockStart(at){ if(!midiOut||!S.midiClock||midiIn) return; try{ midiOut.send([pos<0.01||(region&&Math.abs(pos-loopBegin())<0.01)?0xFA:0xFB],toMs(at)); clkT=at; clkRun=true; }catch(e){} }
-function clockTick(now,s){ if(!clkRun||!midiOut) return; try{ while(clkT<now+0.2){ midiOut.send([0xF8],toMs(clkT)); clkT+=s/24; } }catch(e){} }
+function clockQuit(){ if(clkRun&&midiOut) try{ midiOut.send([0xFC]); }catch(e){} clkRun=false; }
+function clockTick(now,s){ if(!clkRun||!midiOut||midiIn) return; try{ while(clkT<now+0.2){ midiOut.send([0xF8],toMs(clkT)); clkT+=s/24; } }catch(e){} }
 /* ---------- Ableton mode: one button does everything on this side ---------- */
 const AB_RANK=[/\bIAC\b/i,/loopMIDI|LoopBe|virtual|Bus\s*\d/i,/\bbus\b/i,/Network|Session/i];
 let abOn=false, abBeat=0, abLastClock=0, abWatch=null, abSeen=false;
@@ -1077,7 +1129,7 @@ function abPick(want){
   const choose=list=>list.find(o=>abNm(o)===saved)
     ||list.slice().sort((a,b)=>abScore(abNm(a))-abScore(abNm(b)))[0]||null;
   const i=choose(ins); if(!i) return null;
-  const o=outs.find(x=>abNm(x)===abNm(i))||choose(outs);
+  const own=STORE.get("abOut",""), o=(own&&outs.find(x=>abNm(x)===own))||outs.find(x=>abNm(x)===abNm(i))||choose(outs);
   return {in:i,out:o||null,name:abNm(i)};
 }
 function abFillPorts(sel){
@@ -1087,6 +1139,7 @@ function abFillPorts(sel){
     const o=document.createElement("option"); o.value=abNm(i); o.textContent=abNm(i);
     if(abNm(i)===sel) o.selected=true; el.append(o);
   }
+  const q=$("selAbOut"), own=STORE.get("abOut",""); q.textContent=""; q.add(new Option("The same port","")); for(const o of midiAccess.outputs.values()) q.add(new Option(abNm(o),abNm(o))); q.value=own; if(q.selectedIndex<0) q.value="";
 }
 function abPortChange(){
   const want=$("abPortSel").value, port=abPick(want);
@@ -1100,10 +1153,10 @@ function abSteps(portName){
     const p=document.createElement("div"); p.innerHTML=html;
     d.append(h,p); box.append(d);
   };
-  add("01","This app is ready","Listening for Ableton on <b>"+portName+"</b> and sending its notes back down the same cable. It reconnects by itself next time.",true);
-  add("02","Once in Ableton","Settings &rarr; Link, Tempo &amp; MIDI. In the MIDI Ports list switch on <b>Sync</b> for <b>Output: "+portName+"</b>, and <b>Track</b> for <b>Input: "+portName+"</b>. One cable does both directions.",false);
+  add("01","This app is ready","Listening for Ableton on <b>"+portName+"</b> and sending its notes on <b>"+(abNm(midiOut)||portName)+"</b>, channels "+[...new Set(chans.ch)].join(", ")+". It reconnects by itself next time.",true);
+  add("02","Once in Ableton","Settings &rarr; Link, Tempo &amp; MIDI. In the MIDI Ports list switch on <b>Sync</b> for <b>Output: "+portName+"</b>, and <b>Track</b> for <b>Input: "+(abNm(midiOut)||portName)+"</b>."+(abNm(midiOut)&&abNm(midiOut)!==portName?"":" One cable does both directions."),false);
   add("03","Every time","Just press play in Ableton. This app starts, stops and follows the tempo with it, and jumps when you move the playhead.",false);
-  add("04","To hear it in Live","Add a MIDI track, set its input to <b>"+portName+"</b> and its channel to 1 for the melody (2 chords, 3 bass, 10 drums), arm it and drop an instrument on it.",false);
+  add("04","To hear it in Live","Add a MIDI track, set its input to <b>"+(abNm(midiOut)||portName)+"</b> and its channel to <b>"+chans.ch[0]+"</b> for the melody (chords "+chans.ch[1]+", bass "+chans.ch[2]+", second piece "+chans.ch[3]+", drums "+chans.ch[4]+"), arm it and drop an instrument on it.",false);
   add("05","To record this app\'s own synth","Audio can\'t travel between apps on its own. Install <b>BlackHole 2ch</b>, then here use <b>Send sound to \u2192 BlackHole</b> under MIDI / audio link. In Live set <b>Audio Input Device</b> to BlackHole, leave Output on your interface, and add an audio track with input Ext. In 1/2 and Monitor <b>In</b>. SETUP.md has the detail.",false);
 }
 function abSet(on,port){
@@ -1114,10 +1167,10 @@ function abSet(on,port){
   $("abPanel").hidden=!on;
   if(on){
     // Ableton leads: we listen for its clock, and send our notes back down the same cable
+    notesOff(); clockQuit(); // on the old port, before moving to the new one
     midiOut=port.out||null;
     $("selMidi").value=midiOut?midiOut.id:"";
     S.midiClock=false; $("chkMidiClock").checked=false;
-    if(clkRun&&midiOut){ try{ midiOut.send([0xFC]); }catch(e){} clkRun=false; }
     if(midiIn) midiIn.onmidimessage=null;
     midiIn=port.in||null; ext.run=false; ext.ivs=[]; ext.last=0;
     $("selMidiIn").value=midiIn?midiIn.id:"";
@@ -1161,6 +1214,7 @@ async function abToggle(){
   abSet(true,port);
 }
 function abSay(){
+  clashUI();
   if(!abOn) return;
   const el=$("abState"), port=STORE.get("abPort2","that port"), quiet=performance.now()-abLastClock;
   if(!abSeen||quiet>2500){
@@ -1202,13 +1256,13 @@ function fillPorts(){
   for(const o of midiAccess.outputs.values()) sel.add(new Option(o.name||o.id,o.id));
   sel.disabled=false; sel.value=[...sel.options].some(o=>o.value===keep)?keep:""; midiOut=midiAccess.outputs.get(sel.value)||null;
   const si=$("selMidiIn"), ki=si.value; si.textContent=""; si.add(new Option("Off","")); for(const o of midiAccess.inputs.values()) si.add(new Option(o.name||o.id,o.id)); si.disabled=false; si.value=[...si.options].some(o=>o.value===ki)?ki:"";
-  $("midiMsg").textContent=midiAccess.outputs.size?"Melody on channel 1, chords 2, bass 3, second piece 4, drums 10.":"No MIDI ports found. Create one (IAC, loopMIDI or a network session) and it will appear here.";
+  $("midiMsg").textContent=midiAccess.outputs.size?chanSay():"No MIDI ports found. Create one (IAC, loopMIDI or a network session) and it will appear here.";
 }
 function voice(midi,t,dur,vel,tr,dis){
   const T=S.mix.t[tr]||S.mix.t[0];
   if(midiOut&&T.out!=="synth"){
-    const ch=tr===4?9:tr, ts=performance.now()+Math.max(0,t-ctx.currentTime)*1000, v=Math.max(1,Math.min(127,Math.round(vel*127*(tr===0||tr===4?1:1.3))));
-    try{ midiOut.send([0x90|ch,midi,v],ts); midiOut.send([0x80|ch,midi,0],ts+Math.max(60,dur*1000)); }catch(e){}
+    const ch=chans.ch[tr]-1, ts=performance.now()+Math.max(0,t-ctx.currentTime)*1000, v=Math.max(1,Math.min(127,Math.round(vel*127*(tr===0||tr===4?1:1.3))));
+    try{ if(midiIn) noteSent(ch,midi,ts); midiOut.send([0x90|ch,midi,v],ts); midiOut.send([0x80|ch,midi,0],ts+Math.max(60,dur*1000)); }catch(e){}
     if(S.midiMute||T.out==="midi") return;
   }
   if(tr===4) return drum(midi,t,vel);
@@ -1242,7 +1296,7 @@ function resync(){ preWrap=false; if(ctx&&playing) t0=ctx.currentTime-pos*spb();
 function tick(){
   if(!playing) return;
   const now=ctx.currentTime, s=spb(); clockTick(now,lbs()); extLock(now,s); pos=livePos();
-  const emit=lim=>{ while(evPtr<events.length&&events[evPtr].b<lim){ const e=events[evPtr++]; voice(e.p,Math.max(now,t0+e.b*s),e.d*s,e.v,e.tr,e.dis); } };
+  const emit=lim=>{ while(evPtr<events.length&&events[evPtr].b<lim){ const e=events[evPtr++]; if(t0+e.b*s<now-0.12) continue; /* the page was held up: skip what is long past, do not pile it up */ voice(e.p,Math.max(now,t0+e.b*s),e.d*s,e.v,e.tr,e.dis); } };
   let sp=(now-t0)/s, horizon=sp+0.18/s;
   if(!S.loop){ emit(horizon); if(sp>=total+0.5) stop(false); return; }
   emit(Math.min(horizon,noteEnd()));
@@ -1252,7 +1306,9 @@ function tick(){
     emit(Math.min(horizon-wrapPeriod,noteEnd()));
   }
 }
-setInterval(tick,25);
+let lastPump=0; function pump(){ const t=performance.now(); if(t-lastPump<15) return; lastPump=t; tick(); }
+setInterval(pump,25); setInterval(()=>{ if(clash.ch) clashUI(); },2000);
+try{ const w=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),25)"],{type:"text/javascript"}))); w.onmessage=pump; }catch(e){} // a worker's timer keeps going when the window is covered
 function play(){ audio(); ctx.resume(); if(sw.active) endSweep(); if(pos>=total) pos=0; if(S.loop&&region&&(pos<loopBegin()||pos>=loopEnd())) pos=loopBegin(); playing=true; t0=ctx.currentTime+0.06-pos*spb(); resync(); t0=ctx.currentTime+0.06-pos*spb(); clockStart(ctx.currentTime+0.06); $("btnPlay").textContent="❚❚ Pause"; }
 function pause(){ playing=false; midiPanic(); $("btnPlay").textContent="▶ Play"; }
 function stop(rewind=true){ pause(); if(rewind!==false||pos>=total) pos=region?loopBegin():0; lastRes=-1; }
@@ -1654,7 +1710,7 @@ function buildMixer(){
   const M=S.mix,W=$("strips"),pct=v=>Math.round(v*100)+"%",sec=v=>v<1?Math.round(v*1000)+" ms":v.toFixed(1)+" s",c2f=v=>Math.round(80*Math.pow(150,v)),f2c=f=>Math.log(f/80)/Math.log(150);
   W.textContent="";
   M.t.forEach((t,k)=>{
-    const box=document.createElement("div"),h=document.createElement("h3"),nm=document.createElement("span"),ms=document.createElement("span"); box.className="strip"; nm.textContent=t.name+" · ch "+(k===4?10:k+1); ms.className="ms";
+    const box=document.createElement("div"),h=document.createElement("h3"),nm=document.createElement("span"),ms=document.createElement("span"); box.className="strip"; nm.textContent=t.name+" · ch "+chans.ch[k]; ms.className="ms";
     for(const [key,txt,tip] of [["mute","M","Mute"],["solo","S","Solo"]]){const b=document.createElement("button");b.textContent=txt;b.title=tip;b.setAttribute("aria-pressed",String(t[key]));b.addEventListener("click",()=>{t[key]=!t[key];b.setAttribute("aria-pressed",String(t[key]));applyMix();});ms.append(b);}
     h.append(nm,ms); box.append(h);
     mixSel(box,"Out",[["both","Synth + MIDI"],["synth","Synth only"],["midi","MIDI only"]],t.out,v=>{t.out=v;});
@@ -1717,6 +1773,8 @@ const HELP={
   chkBass:"On: for galaxies, each knot holds the home note and each filament the fifth. For planets, each orbit of the outermost planet holds one long note.",
   chkWander:"On: lonely galaxies and strongly eccentric planets play with loose timing, a drifting pitch and more reverb. Off: they play like everything else.",
   btnMidiOut:"Asks the browser for access to MIDI ports so the notes can go to other software, such as Ableton Live.",
+  selChan:"The MIDI channels this app plays on: melody, chords, bass, second piece, drums. Give every app its own set and they can all share one cable into Ableton. Custom sets each voice by itself, in the Ableton panel.",
+  selAbOut:"Where the notes go. Usually the same port Ableton's clock comes in on. With more than three apps, add a second bus in the IAC Driver and pick it here: the clock still comes from the first.",
   selMidi:"The MIDI port the notes go to. On a Mac, use an IAC Driver bus to reach Ableton on the same computer, or a Network Session to reach another computer.",
   chkMidiMute:"Silences the built-in synths while still sending MIDI, for when Ableton makes all the sound.",
   chkMidiClock:"Makes this app the conductor: it sends tempo, start and stop so Ableton follows it. Leave this off when Ableton is the conductor (see Follow transport from).",
@@ -1801,33 +1859,35 @@ function addHelp(){
 }
 
 /* ---------- following an external transport, and audio routing ---------- */
-let midiIn=null; const ext={run:false,clocks:0,last:0,ivs:[],lin:0,lastNow:0};
+let midiIn=null; const ext={run:false,clocks:0,last:0,ivs:[],lin:0,lastNow:0,wait:false};
 function setRate(v){
   S.rate=+v||1; $("selRate").value=String(S.rate);
   resync(); showStats(); loopUI(); drawAll();
 }
-function setTempo(v){ S.tempo=Math.max(30,Math.min(300,v)); $("rngTempo").value=S.tempo; $("outTempo").textContent=S.tempo; resync(); showStats(); loopUI(); applyMix(); }
+function setTempo(v){ const s0=spb(); S.tempo=Math.max(30,Math.min(300,v)); if(playing&&ctx){ const t=ctx.currentTime; t0=t-(t-t0)/s0*spb(); } /* same place, new speed: nothing already sent is sent twice */ $("rngTempo").value=S.tempo; $("outTempo").textContent=S.tempo; showStats(); loopUI(); applyMix(); }
 function extMap(beats){ const a=S.loop?loopBegin():0, per=S.loop?loopEnd()-loopBegin():total, b=beats*rate(); return a+(per>0?b%per:0); }
-function extPlay(){ audio(); if(ctx.state!=="running"){ ctx.resume(); } ext.lin=ext.clocks/24; ext.lastNow=0; play(); }
+function extPlay(){ audio(); if(ctx.state!=="running"){ ctx.resume(); } play(); extPlace(); }
+function extPlace(){ // the next tick of the clock falls exactly on the position we were told, so the first note is aimed at that tick and not at some fixed delay
+  if(!playing||!ctx) return; const iv=ext.ivs.length?ext.ivs.reduce((a,b)=>a+b,0)/ext.ivs.length:0, lead=iv?Math.max(0,Math.min(iv,ext.last+iv-performance.now()))/1000:0.02;
+  t0=ctx.currentTime+lead-pos*spb(); ext.lin=ext.clocks/24-lead/lbs(); ext.lastNow=ctx.currentTime; ext.wait=true; }
 function onExt(e){
-  const d=e.data, st=d[0];
+  const d=e.data, st=d[0]; if((st&0xF0)===0x90){ if(d[2]) noteHeard(st&15,d[1],e.timeStamp); return; } // notes on the cable are never played, only checked for a clash
   if(st===0xF8){
     abLastClock=performance.now(); abSeen=true;
     if(++abBeat%24===0){ abFlash(); if(abOn) abSay(); }
-    const t=e.timeStamp; if(ext.last){ ext.ivs.push(t-ext.last); if(ext.ivs.length>48) ext.ivs.shift(); } ext.last=t; if(ext.run) ext.clocks++;
+    const t=e.timeStamp; if(ext.last){ ext.ivs.push(t-ext.last); if(ext.ivs.length>48) ext.ivs.shift(); } ext.last=t; if(ext.run){ ext.clocks++; ext.wait=false; }
     if(ext.ivs.length>=24&&ext.clocks%12===0){ const bpm=60000/(ext.ivs.reduce((a,b)=>a+b,0)/ext.ivs.length*24); if(bpm>30&&bpm<300&&Math.abs(bpm-S.tempo)>0.3) setTempo(Math.round(bpm*10)/10); }
+    if(ext.run) pump(); // the browser slows the timers of a hidden window, but not incoming MIDI
   }
   else if(st===0xFA){ abLastClock=performance.now(); abSeen=true; if(abOn) abSay(); pos=S.loop&&region?loopBegin():0; ext.clocks=0; ext.run=true; lastRes=-1; extPlay(); }
   else if(st===0xFB){ ext.run=true; extPlay(); }
   else if(st===0xFC){ ext.run=false; if(playing) pause(); if(abOn) abSay(); }
-  else if(st===0xF2&&d.length>=3){ const spp=d[1]|(d[2]<<7); ext.clocks=spp*6; pos=extMap(spp/4); ext.lin=ext.clocks/24; resync(); lastRes=-1; }
+  else if(st===0xF2&&d.length>=3){ const spp=d[1]|(d[2]<<7); ext.clocks=spp*6; pos=extMap(spp/4); resync(); extPlace(); lastRes=-1; }
 }
 function extLock(now,s){ // keep in phase with the incoming clock by nudging, never by jumping unless far off
-  if(!ext.run||!midiIn||!ext.ivs.length) return; if(!ext.lastNow){ ext.lastNow=now; return; }
-  const L=lbs();
-  ext.lin+=(now-ext.lastNow)/L; ext.lastNow=now;
-  const iv=ext.ivs.reduce((a,b)=>a+b,0)/ext.ivs.length, want=ext.clocks/24+Math.min(1,(performance.now()-ext.last)/iv)/24, err=want-ext.lin;
-  if(Math.abs(err)>0.015){ const adj=Math.abs(err)>1?err:err*0.2; t0-=adj*L; ext.lin+=adj; }
+  if(!ext.run||!midiIn||!ext.ivs.length||!ext.lastNow) return; const L=lbs(); ext.lin+=(now-ext.lastNow)/L; ext.lastNow=now; if(ext.wait) return;
+  const iv=ext.ivs.reduce((a,b)=>a+b,0)/ext.ivs.length, want=(ext.clocks-1+Math.min(1,Math.max(0,performance.now()-ext.last)/iv))/24, err=want-ext.lin; // the first tick after a start is beat 0
+  if(Math.abs(err)>1){ pos=extMap(want); resync(); ext.lin=want; } else if(Math.abs(err)>0.003){ const adj=err*0.15; t0-=adj*L; ext.lin+=adj; }
 }
 async function fillAudioOuts(ask){
   const sel=$("selAudioOut");
@@ -1862,7 +1922,7 @@ on("selOrder","change",e=>{S.order=e.target.value;recompose();});
 on("selRate","change",e=>setRate(e.target.value));
 on("selVoices","change",e=>{S.voices=+e.target.value;recompose();});
 on("rngTempo","input",e=>setTempo(+e.target.value));
-on("selMidiIn","change",e=>{ if(midiIn) midiIn.onmidimessage=null; midiIn=midiAccess?midiAccess.inputs.get(e.target.value)||null:null; ext.run=false; ext.ivs=[]; ext.last=0; if(midiIn){ midiIn.onmidimessage=onExt; audio(); ctx.resume(); $("midiMsg").textContent="Following "+(midiIn.name||"the selected port")+": start, stop and tempo now come from there."; } });
+on("selMidiIn","change",e=>{ clockQuit(); if(midiIn) midiIn.onmidimessage=null; midiIn=midiAccess?midiAccess.inputs.get(e.target.value)||null:null; ext.run=false; ext.ivs=[]; ext.last=0; if(midiIn){ midiIn.onmidimessage=onExt; audio(); ctx.resume(); $("midiMsg").textContent="Following "+(midiIn.name||"the selected port")+": start, stop and tempo now come from there."; } });
 if(midiOK&&window.AudioContext&&AudioContext.prototype.setSinkId&&navigator.mediaDevices) $("audioGrp").hidden=false;
 on("btnAudioOut","click",()=>fillAudioOuts(true));
 on("selAudioOut","change",async e=>{ audio(); try{ await ctx.setSinkId(e.target.value); $("midiMsg").textContent=e.target.value?"Sound now goes to "+e.target.selectedOptions[0].textContent+".":"Sound goes to the system default output."; }catch(err){ $("midiMsg").textContent="Could not switch the audio output."; } });
@@ -1882,13 +1942,16 @@ on("btnSweep","click",()=>{ if(!renderer) return; audio(); ctx.resume();
 on("rngPlane","input",e=>{ if(!renderer) return; audio(); ctx.resume(); if(!sw.active){beginSweep();$("btnSweep").textContent="Resume sweep";} sw.auto=false; movePlane(sw.lo+(sw.hi-sw.lo)*e.target.value/1000); if(!sw.auto) $("btnSweep").textContent=sw.d>=sw.hi-1e-3?"Close the plane":"Resume sweep"; });
 on("btnFull","click",async()=>{ try{ if(document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }catch(e){ $("midiMsg").textContent="Full screen is blocked in this view. Open the page in its own tab."; } });
 document.addEventListener("fullscreenchange",()=>{ $("btnFull").textContent=document.fullscreenElement?"Exit full screen":"Full screen"; });
-if(midiOK) for(const id of ["midiGrp","btnAbleton","btnSilent"]){ const el=$(id); el.hidden=false; if(el._q) el._q.hidden=false; }
+if(midiOK) for(const id of ["midiGrp","btnAbleton","btnSilent","chanBox"]){ const el=$(id); el.hidden=false; if(el._q) el._q.hidden=false; }
 on("btnAbleton","click",abToggle);
 on("btnSilent","click",silToggle);
 on("btnSvExport","click",svExport);
 on("btnSvImport","click",()=>$("svFileIn").click());
 on("svFileIn","change",e=>{ const f=e.target.files&&e.target.files[0]; if(f) svImport(f); e.target.value=""; });
   on("abPortSel","change",abPortChange);
+  on("selAbOut","change",e=>{ midiPanic(); STORE.set("abOut",e.target.value); abPortChange(); });
+  on("selChan","change",e=>{ const v=e.target.value; if(v==="custom"){ setChans("custom",chans.ch); $("abPanel").hidden=false; } else setChans(v,CHSETS[v]||Array(5).fill(+v.slice(3))); });
+  chanUI();
   on("abClose","click",()=>$("abPanel").hidden=true);
 S.silent=STORE.get("silent","")==="1"; silUI();
 abRestore();

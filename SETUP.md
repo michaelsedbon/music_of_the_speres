@@ -111,24 +111,73 @@ That is the whole setup. From now on, just press play in Live.
 
 ## 5. Hearing it
 
-The app sends on five MIDI channels:
+The app sends on five MIDI channels. These are set **C**, the default. Change them
+under **MIDI channels** next to Ableton mode, or one voice at a time in the
+Ableton panel:
 
 | Channel | Voice |
 |---|---|
-| 1 | Melody — one note per galaxy, or per planet crossing |
-| 2 | Chords — galaxies close in space, or planets lined up |
-| 3 | Bass — knots and filaments, or the outermost planet |
-| 4 | Second piece, in the Compare tab |
-| 10 | Drums — kick 36, snare 38, clap 39, closed hat 42, open hat 46 |
+| 12 | Melody — one note per galaxy, or per planet crossing |
+| 13 | Chords — galaxies close in space, or planets lined up |
+| 14 | Bass — knots and filaments, or the outermost planet |
+| 15 | Second piece, in the Compare tab |
+| 16 | Drums — kick 36, snare 38, clap 39, closed hat 42, open hat 46 |
 
 For each voice you want to hear, add a MIDI track in Live:
 
 - **MIDI From**: IAC Driver (Bus 1)
-- The channel below it: **1** for the melody, **2**, **3**, **4** or **10**
+- The channel below it: **12** for the melody, **13**, **14**, **15** or **16**
 - **Monitor**: In
-- Drop an instrument on it (a drum rack on channel 10)
+- Drop an instrument on it (a drum rack on the drums channel)
 
 Arm the track to record what arrives.
+
+> Used an earlier version? It played on channels 1 to 4 and 10. Either move your tracks to 12 to 16, or pick **Set A** to keep them.
+
+### Together with the other apps
+
+Several of these apps can play into one Live set at once, all following Live on
+the same IAC bus. Each keeps to its own channels:
+
+| Set | Melody | Chords | Bass | Second voice | Drums | Default for |
+|---|---|---|---|---|---|---|
+| **A** | 1 | 2 | 3 | 4 | 10 | protein-fold-music |
+| **B** | 5 | 6 | 7 | 8 | 11 | i_follow_rivers |
+| **C** | 12 | 13 | 14 | 15 | 16 | this app |
+
+- **All on** one channel, or **Custom** per voice, are in the same menu.
+- The app never plays notes that come in, and never sends clock while it
+  follows Live. If something else plays on its channels, the **MIDI channels**
+  box turns red and the Ableton panel names the channel.
+- Out of channels? Add **Bus 2** in the IAC Driver and choose it under **Send
+  notes on** in the Ableton panel. The clock still comes in on Bus 1. In Live,
+  switch on **Track** for the Bus 2 input too, and take the notes from there.
+- It keeps time when its window is hidden or behind others. Click once in the
+  page first, or Chrome holds its sound engine back.
+- A piece stops at its end. Tick **Loop** to keep it going for as long as Live
+  plays.
+
+More in [SEVERAL_APPS.md](SEVERAL_APPS.md).
+
+### What has been tested, and what has not
+
+Tested on Linux, in Chromium, with the page opened from disk, a **simulated**
+MIDI bus and a simulated Live clock:
+
+- In a real background tab (`document.hidden` true, page timers slowed to about
+  once a second), melody notes were timed within about 6 ms of the beat grid at
+  72, 120 and 174 BPM. In the first two beats after pressing play, one note was
+  22 ms late. A sudden jump from 120 to 135 BPM put a note 24 ms off before it
+  settled.
+- Start, stop, continue and song position; every channel choice; release of held
+  notes on a change; the clash warning; notes on a second bus.
+- This app, i_follow_rivers and protein-fold-music running side by side, each
+  staying on its own channels.
+
+**Not tested in real Ableton Live**, nor on a Mac, with a real IAC bus, or over
+a long session. Delay added by the IAC bus, by Live or by an audio interface is
+not included in the figures above. If notes land early or late in Live, use the
+track delay of that MIDI track.
 
 **Press "App sound off"** in the app — next to Ableton mode — once Live is
 making the sound. It silences the app's own synth while the MIDI keeps flowing,
@@ -273,9 +322,9 @@ unusually it may guess wrong.
 of step 5.
 
 **Notes arrive but are all on one instrument.** The MIDI track is set to All
-Channels. Set it to 1, 2, 3, 4 or 10 — one track per voice.
+Channels. Set it to 12, 13, 14, 15 or 16 (or the set you chose) — one track per voice.
 
-**Drums land on wrong sounds.** Channel 10 uses General MIDI numbering. A drum
+**Drums land on wrong sounds.** The drums channel uses General MIDI numbering. A drum
 rack maps C1 to 36 by default, which is the kick. Live's own racks mostly
 follow this.
 
