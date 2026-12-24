@@ -61,15 +61,17 @@ header p{max-width:62ch}
 <header>
   <div>
     <h1>Music of the spheres</h1>
+    <span id="world" role="group" aria-label="World"><button class="btn" id="btnWG" aria-pressed="true">Galaxies</button><button class="btn" id="btnWP" aria-pressed="false">Planets</button></span>
     <p class="mute"><span data-g="Each galaxy is a note. Galaxies that lie close together in space sound together as chords, so the cosmic web shapes the harmony." data-p="Each time a planet crosses a marker on its orbit it plays a note. Planets that line up sound together, so the orbits shape the harmony.">Each galaxy is a note. Galaxies that lie close together in space sound together as chords, so the cosmic web shapes the harmony.</span></p>
   </div>
   <div id="now" aria-live="polite">
     <span id="nowName">Loading the universe…</span>
+    <span id="picker" role="group" aria-label="Choose what to play"><button class="btn" id="btnPrevP" title="Previous piece" aria-label="Previous piece">◀</button><select id="selPiece" aria-label="Choose what to play"></select><button class="btn" id="btnNextP" title="Next piece" aria-label="Next piece">▶</button><button class="btn" id="btnRand" title="Somewhere in the universe you did not pick">Surprise me</button></span>
     <span class="tag" id="nowTag"></span>
     <button class="btn" id="btnFav" aria-pressed="false" title="Keep this piece in your favourites">\u2606 Favourite</button>
     <a id="nowLink" class="small" href="#" target="_blank" rel="noopener" hidden></a>
   </div>
-  <div id="hdTools"><span id="world" role="group" aria-label="World"><button class="btn" id="btnWG" aria-pressed="true">Galaxies</button><button class="btn" id="btnWP" aria-pressed="false">Planets</button></span><button class="btn" id="btnFull">Full screen</button></div>
+  <div id="hdTools"><button class="btn" id="btnFull">Full screen</button></div>
 </header>
 
 <style>
@@ -162,19 +164,21 @@ header p{max-width:62ch}
   <div id="view3d">
     <div id="readout"><div id="rdRes">&nbsp;</div><div id="rdSub">Drag to rotate, scroll to zoom</div></div>
     <div id="viewOpts">
+      <label class="c" id="lookWrap">View <select id="selLook"><option value="survey">Survey map</option><option value="portrait">Portraits</option></select></label>
       <label class="c">Colour <select id="selColor"><option value="real">Real colour or heat</option><option value="diff">Difference from the pinned one</option><option value="grp">Similarity group</option><option value="ss">Structure</option><option value="pitch">Pitch</option></select></label>
       <label class="c"><input type="checkbox" id="chkDuel" checked> Differences</label>
       <label class="c"><input type="checkbox" id="chkSpin" checked> Spin</label>
     </div>
     <div id="duel"><div id="duTop"><figure><div class="ph"><canvas id="duA"></canvas><img id="phA" alt="" hidden></div><figcaption><i>Pinned</i><b id="duAn"></b></figcaption></figure><figure><div class="ph"><canvas id="duB"></canvas><img id="phB" alt="" hidden></div><figcaption><i>Now</i><b id="duBn"></b></figcaption></figure></div>
       <div id="duPct"></div><div id="duRows"></div><div id="duFoot"><button class="btn" id="btnPin">Pin this one</button><label class="c" id="duPhoto"><input type="checkbox" id="chkPhoto" checked> Photos</label></div><div id="duSrc" class="mute"></div></div>
-    <div id="legend3d"></div><i id="xh"></i><i id="xv"></i>
+    <div id="legend3d"></div><div id="v3tip" hidden></div><div id="scaleBar" hidden><i></i><span></span></div><i id="xh"></i><i id="xv"></i>
   </div>
   <div id="moveBar">
     <button class="btn" id="btnSweep">Sweep a cutting plane</button>
     <label class="f" style="flex:1;min-width:140px">Plane position<input type="range" id="rngPlane" min="0" max="1000" value="0" style="width:100%"></label>
+    <label class="c" id="pathWrap"><input type="checkbox" id="chkPath"> Show the whole path</label>
     <label class="c"><input type="checkbox" id="chkTouch"> Play what the pointer touches</label>
-    <p class="mute small" style="flex-basis:100%"><span data-g="The plane crosses your view from left to right and plays each galaxy it cuts, so notes follow position in space instead of position along the path. Rotate and sweep again for a different tune. Click any galaxy to jump there. They are drawn larger than life, but true to one another." data-p="The plane crosses your view from left to right and plays each marker it cuts. White dots are the main markers, grey dots the extra ones slow planets need. Click a planet to jump to its next note. Orbits are drawn on a logarithmic scale and planets larger than life.">The plane crosses your view from left to right and plays each galaxy it cuts, so notes follow position in space instead of position along the path. Rotate and sweep again for a different tune. Click any galaxy to jump there. They are drawn larger than life, but true to one another.</span></p>
+    <p class="mute small" style="flex-basis:100%"><span data-g="The plane crosses your view from left to right and plays each galaxy it cuts, so notes follow position in space instead of position along the path. Rotate and sweep again for a different tune. Click any galaxy to jump there, or a faint one outside the piece to travel to it. Survey map draws them as points of light, larger for brighter ones, in supergalactic axes." data-p="The plane crosses your view from left to right and plays each marker it cuts. White dots are the main markers, grey dots the extra ones slow planets need. Click a planet to jump to its next note. Orbits are drawn on a logarithmic scale and planets larger than life.">The plane crosses your view from left to right and plays each galaxy it cuts, so notes follow position in space instead of position along the path. Rotate and sweep again for a different tune. Click any galaxy to jump there, or a faint one outside the piece to travel to it. Survey map draws them as points of light, larger for brighter ones, in supergalactic axes.</span></p>
   </div>
   </div>
   <div class="panel" id="side">
@@ -653,7 +657,10 @@ window.showTab=function(id){
 T.forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.t)));showTab("score");})();
 </script>
 <style>
-#world{display:flex}#world .btn+.btn{border-left:0}#world .btn[aria-pressed="true"]{background:#fff!important;color:#000;border-color:#fff}
+#nowName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#picker{display:flex}#picker .btn,#picker select{margin-left:-1px}#selPiece{width:250px;color:var(--ink);border-color:var(--ink)}#btnRand{margin-left:8px!important}#now{align-items:center}#v3tip{position:absolute;z-index:4;pointer-events:none;background:rgba(0,0,0,.92);border:1px solid var(--line);padding:3px 8px;font-size:11.5px;white-space:nowrap}
+#world{display:flex;align-self:center}header>div:first-child{align-items:center}#world .btn+.btn{border-left:0}#world .btn[aria-pressed="true"]{background:#fff!important;color:#000;border-color:#fff}
+#selColor{max-width:190px}#scaleBar{position:absolute;left:var(--gut);bottom:58px;font-size:10.5px;letter-spacing:.06em;color:#cfcfcf;pointer-events:none}#scaleBar i{display:block;height:5px;border:1px solid #cfcfcf;border-top:0;margin-bottom:3px}
+#legend3d{right:300px}
 #duel{position:absolute;right:var(--gut);top:48px;width:272px;background:rgba(0,0,0,.82);border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:7px;z-index:3}
 #duTop{display:grid;grid-template-columns:1fr 1fr;gap:8px}#duTop figure{margin:0;min-width:0}#duTop .ph{position:relative;width:100%;aspect-ratio:1;background:#000;border:1px solid var(--line)}#duTop canvas,#duTop img{position:absolute;inset:0;width:100%;height:100%;display:block}
 #duTop figcaption i{display:block;font-style:normal;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:4px}#duTop figcaption b{display:block;font-weight:400;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -849,7 +856,7 @@ const SCALES={
 const NOTE=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
 
 const noteName=m=>NOTE[m%12]+(Math.floor(m/12)-1);
-const pitchHue=k=>`hsl(0,0%,${52+k*2.5}%)`;
+const pitchHue=k=>`hsl(0,0%,${Math.round(52+k*2.5)}%)`;
 const PLDDT=p=>p>=90?"#ffffff":p>=70?"#b4b4b4":p>=50?"#6e6e6e":"#ff2a1a";
 
 /* ---------- state ---------- */
@@ -1230,7 +1237,7 @@ function init3d(){
   planeMesh.visible=false; scene.add(planeMesh);
   const el=renderer.domElement; let dn=null;
   el.addEventListener("pointerdown",e=>{dn=[e.clientX,e.clientY];});
-  el.addEventListener("pointerup",e=>{ if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5) return; const i=pick(e); if(i<0) return; audio(); ctx.resume(); if(sw.active) endSweep(); seek(startBeat[i]+0.001); });
+  el.addEventListener("pointerup",e=>{ if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5) return; const i=pick(e); if(i<0){ audio(); ctx.resume(); speckGo(e); return; } audio(); ctx.resume(); if(sw.active) endSweep(); seek(startBeat[i]+0.001); });
   el.addEventListener("pointermove",e=>{ if(!S.touch||e.buttons||sw.active) return; const i=pick(e); if(i<0||i===lastTouch) return; lastTouch=i; pos=startBeat[i]+0.001; resync(); lastRes=-1; if(!playing) audition(i); });
   new ResizeObserver(size3d).observe(box); size3d();
 }
@@ -1271,8 +1278,8 @@ function paintTube(force){
   const n=cur.n, played=resAt(pos), any=force||tubeDirty; if(!any) return;
   const Sn=resOfVert.length; let hot=false;
   for(let s=0;s<Sn;s++){
-    const i=resOfVert[s], h=heat[i]; if(h>0.01) hot=true;
-    const dim=sw.active?1:(i<=played&&pos>0)?1:0.6;
+    const i=resOfVert[s], h=deco&&deco.survey&&!sw.active?0:heat[i]; if(heat[i]>0.01) hot=true;
+    const sv=deco&&deco.survey&&!sw.active, dim=sv?tailDim(i,played):sw.active?1:(i<=played&&pos>0)?1:0.6;
     const r=baseCol[i*3]*dim+h*(1.2-baseCol[i*3]*dim), g=baseCol[i*3+1]*dim+h*(1.2-baseCol[i*3+1]*dim), b=baseCol[i*3+2]*dim+h*(1.2-baseCol[i*3+2]*dim);
     for(let k=0;k<RAD;k++){const o=(s*RAD+k)*3;tubeCol[o]=r;tubeCol[o+1]=g;tubeCol[o+2]=b;}
   }
@@ -1668,6 +1675,9 @@ const HELP={
   selAudioOut:"Sends the built-in synths to a chosen audio device. Pick a virtual device such as BlackHole and record it on an audio track in Ableton to get the sound exactly as you hear it here.",
   btnAudioOut:"Browsers hide device names until you allow audio access once. This asks for that, then lists the outputs.",
   selColor:"What the colours mean. Real colour is measured starlight for galaxies and temperature for planets. Difference shows how unlike the pinned one each of them is, from green for alike to red for very different.",
+  btnRand:"Loads a random galaxy's surroundings or look-alikes, or a random planetary system. Use the arrows and the list beside it to go through the hand-picked pieces.",
+  selLook:"Survey map follows the way research maps show this data: points of light, with the crowding around them as a glow. Portraits draws each galaxy's catalogued type, far larger than life.",
+  chkPath:"On: draws the whole route the music takes. Off: only the last few steps glow.",
   chkSpin:"Slowly rotates the model. Turn it off to hold a viewpoint.",
   btnSweep:"Moves a flat plane through the view from left to right. Each note plays when the plane reaches it, so the order follows position in space.",
   rngPlane:"Drag the cutting plane by hand and play what it passes.",

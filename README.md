@@ -10,7 +10,15 @@ feeds them has changed from proteins to the universe.
 Open `index.html` in Chrome, Edge or Firefox. Double-clicking works; nothing is
 installed. For Ableton Live, follow [SETUP.md](SETUP.md).
 
-**Galaxies / Planets**, top right, switches worlds. Each remembers where you were.
+**Galaxies / Planets**, beside the title, switches worlds. Each remembers where you were.
+
+**Choosing what to play**
+
+- The list at the top holds every hand-picked piece, galaxies and planets. The arrows
+  step through them.
+- **Surprise me** picks somewhere at random.
+- Click a faint galaxy in the 3D view to travel to it.
+- **Library** finds any galaxy or planet by name; the space map lets you click one.
 
 ## How the idea carries over
 
@@ -47,6 +55,16 @@ evenly spaced markers along the orbit, or they would hardly ever play.
   surroundings or its look-alikes.
 - **Compare**: two pieces side by side in 3D, every member on every measured scale,
   and the second one playing along as a bell.
+
+## How galaxies are drawn
+
+**Survey map** follows the conventions of published maps of the local universe:
+galaxies as points of light in their measured colour, larger for brighter ones;
+supergalactic axes (red, green and blue for X, Y and Z), a scale bar and the
+direction of Earth. The violet glow is the positions of catalogued galaxies smoothed
+with a Gaussian and weighted by light. It is not measured gas or dark matter. The
+strands join each galaxy to its two nearest neighbours and are a guide to the eye,
+not detected filaments. **Portraits** draws each galaxy's catalogued type instead.
 
 ## Files
 
