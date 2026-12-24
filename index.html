@@ -171,14 +171,18 @@ header p{max-width:62ch}
     </div>
     <div id="duel"><div id="duTop"><figure><div class="ph"><canvas id="duA"></canvas><img id="phA" alt="" hidden></div><figcaption><i>Pinned</i><b id="duAn"></b></figcaption></figure><figure><div class="ph"><canvas id="duB"></canvas><img id="phB" alt="" hidden></div><figcaption><i>Now</i><b id="duBn"></b></figcaption></figure></div>
       <div id="duPct"></div><div id="duRows"></div><div id="duFoot"><button class="btn" id="btnPin">Pin this one</button><label class="c" id="duPhoto"><input type="checkbox" id="chkPhoto" checked> Photos</label></div><div id="duSrc" class="mute"></div></div>
-    <div id="legend3d"></div><div id="v3tip" hidden></div><div id="scaleBar" hidden><i></i><span></span></div><i id="xh"></i><i id="xv"></i>
+    <div id="legend3d"></div><div id="gatePanel" hidden><div class="gHead"><b>Markers</b><span class="mute">how many · turned by</span></div><div id="gateRows"></div>
+      <label class="gRow gLine"><i style="background:var(--accent)"></i><b>Line</b><span class="mute">all at once</span><input type="range" id="rngLine" min="-180" max="180" step="1" value="0"><output id="outLine">0°</output></label>
+      <div class="gBtns"><button class="btn" id="btnGAuto">Automatic</button><button class="btn" id="btnGOne">One each</button><button class="btn" id="btnGRand">Shuffle</button></div><div id="gateMsg" class="mute" role="status"></div></div>
+    <div id="v3tip" hidden></div><div id="scaleBar" hidden><i></i><span></span></div><i id="xh"></i><i id="xv"></i>
   </div>
   <div id="moveBar">
+    <button class="btn" id="btnGates" aria-expanded="false" aria-controls="gatePanel" hidden>Markers</button>
     <button class="btn" id="btnSweep">Sweep a cutting plane</button>
     <label class="f" style="flex:1;min-width:140px">Plane position<input type="range" id="rngPlane" min="0" max="1000" value="0" style="width:100%"></label>
     <label class="c" id="pathWrap"><input type="checkbox" id="chkPath"> Show the whole path</label>
     <label class="c"><input type="checkbox" id="chkTouch"> Play what the pointer touches</label>
-    <p class="mute small" style="flex-basis:100%"><span data-g="The plane crosses your view from left to right and plays each galaxy it cuts, so notes follow position in space instead of position along the path. Rotate and sweep again for a different tune. Click any galaxy to jump there, or a faint one outside the piece to travel to it. Survey map draws them as points of light, larger for brighter ones, in supergalactic axes." data-p="The plane crosses your view from left to right and plays each marker it cuts. White dots are the main markers, grey dots the extra ones slow planets need. Click a planet to jump to its next note. Orbits are drawn on a logarithmic scale and planets larger than life.">The plane crosses your view from left to right and plays each galaxy it cuts, so notes follow position in space instead of position along the path. Rotate and sweep again for a different tune. Click any galaxy to jump there, or a faint one outside the piece to travel to it. Survey map draws them as points of light, larger for brighter ones, in supergalactic axes.</span></p>
+    <p class="mute small" style="flex-basis:100%"><span data-g="The plane crosses your view from left to right and plays each galaxy it cuts, so notes follow position in space instead of position along the path. Rotate and sweep again for a different tune. Click any galaxy to jump there, or a faint one outside the piece to travel to it. Survey map draws them as points of light, larger for brighter ones, in supergalactic axes." data-p="The plane crosses your view from left to right and plays each marker it cuts. White dots are the main markers, grey dots the extra ones. Drag any dot, or the red line, to change when notes fall; press Markers to set how many each planet has. Click a planet to jump to its next note. Orbits are drawn on a logarithmic scale and planets larger than life.">The plane crosses your view from left to right and plays each galaxy it cuts, so notes follow position in space instead of position along the path. Rotate and sweep again for a different tune. Click any galaxy to jump there, or a faint one outside the piece to travel to it. Survey map draws them as points of light, larger for brighter ones, in supergalactic axes.</span></p>
   </div>
   </div>
   <div class="panel" id="side">
@@ -325,12 +329,14 @@ header p{max-width:62ch}
     <p class="mute small" style="max-width:90ch" id="spLead"></p>
   </div>
   <div id="spGrid">
+    <div id="spMain"><div id="hopBar"><span class="mute">Clicking plays</span><span id="spMode" role="group" aria-label="What a click plays"><button class="btn" data-m="place" aria-pressed="true"><span data-g="Its neighbourhood" data-p="Its system">Its neighbourhood</span></button><button class="btn" data-m="like" aria-pressed="false">Its look-alikes</button><button class="btn" data-m="look" aria-pressed="false">Nothing, just look</button></span><button class="btn" id="btnSpAll">See the whole map</button></div>
     <div id="spView"><div id="spTip"></div></div>
+    <div id="hopBar2"><button class="btn" id="btnHopBack" disabled>◀ Back</button><button class="btn primary" id="btnHopNext">Hop to a similar one</button><button class="btn" id="btnHopFar">Jump somewhere different</button><button class="btn" id="btnHopAuto" aria-pressed="false">Wander by itself</button><label class="c">every <select id="selHop"><option value="8">8 beats</option><option value="16" selected>16 beats</option><option value="32">32 beats</option><option value="9999">whole piece</option></select></label></div><div id="hopMsg" class="mute small" role="status"></div></div>
     <div id="spSide">
       <div id="spCtl">
         <label class="f">Arrange by<select id="selSpLay"><option value="like">Likeness</option><option value="real">Real position</option></select></label>
         <label class="f">Colour by<select id="selSpColor"></select></label>
-        <label class="f">Find by name<input type="text" id="txtSp" size="12" autocomplete="off"></label>
+        <label class="f">Show only names with<input type="text" id="txtSp" size="12" autocomplete="off"></label>
         <label class="c"><input type="checkbox" id="chkSpSpin"> Spin</label>
       </div>
       <div id="spLin"></div>
@@ -501,7 +507,7 @@ header p{max-width:62ch}
   <div id="cmpBar">
     <label class="f">Compare with<select id="selCmp"></select></label>
     <button class="btn primary" id="btnCmp">Compare</button>
-    <button class="btn" id="btnRank" title="Compares with every hand-picked piece in this world">Rank the hand-picked set against this one</button>
+    <button class="btn" id="btnRank" title="Compares with every hand-picked piece in this world">Rank the library against this one</button>
     <button class="btn" id="btnCmpClear">Clear</button>
     <span style="display:flex;flex-direction:column;gap:3px">
       <label class="c"><input type="checkbox" id="chkGhostB" checked> Show it beside this one in 3D</label>
@@ -513,7 +519,7 @@ header p{max-width:62ch}
   <canvas id="cmpStrips" aria-label="Members of both pieces on each measured scale"></canvas>
   <div id="cmpGrid">
     <canvas id="cmpPlot" aria-label="Likeness against shared similarity groups"></canvas>
-    <div><p class="mute small" id="rankMsg">Rank every hand-picked piece to fill this map. Click a dot or a row to compare.</p><div id="cmpList"></div></div>
+    <div><p class="mute small" id="rankMsg">Rank every piece in the library to fill this map. Click a dot or a row to compare.</p><div id="cmpList"></div></div>
   </div>
   <p class="mute small" style="max-width:90ch">In the duet, each step of the loaded piece also plays its counterpart in the second piece, as a bell. Similar members sound close or in unison, and different ones form an interval, so you hear how far apart the two are.</p>
 </section>
@@ -525,7 +531,7 @@ header p{max-width:62ch}
 </style>
 <section class="panel" id="about">
   <div><h3>Pitch</h3><p><span data-g="The galaxies of a piece are ranked by the property you pick and spread over 20 steps of the scale. By size, giants sing low and dwarfs high." data-p="By default the intervals are real. A planet that takes twice as long to orbit sounds an octave lower, and 3:2 is a fifth, moved by octaves to stay in range and to the nearest note of the scale. A planet on a stretched orbit rises as it races past its star, as Kepler proposed in 1619.">The galaxies of a piece are ranked by the property you pick and spread over 20 steps of the scale. By size, giants sing low and dwarfs high.</span></p></div>
-  <div><h3>Order</h3><p><span data-g="Galaxies have no natural order, so the path is a choice: the shortest route the app can find that visits each one, starting from the one in the title. A different path would give a different melody over the same harmony." data-p="Order and rhythm are real. One beat is one orbit of the innermost planet, and every other planet falls where its own year puts it. A planet far slower than the first is also heard at evenly spaced markers along its orbit.">Galaxies have no natural order, so the path is a choice: the shortest route the app can find that visits each one, starting from the one in the title. A different path would give a different melody over the same harmony.</span></p></div>
+  <div><h3>Order</h3><p><span data-g="Galaxies have no natural order, so the path is a choice: the shortest route the app can find that visits each one, starting from the one in the title. A different path would give a different melody over the same harmony." data-p="Order and rhythm are real. One beat is one orbit of the innermost planet, and every other planet falls where its own year puts it. A planet far slower than the first is also heard at evenly spaced markers along its orbit. Markers can be moved, added or silenced under Markers below the view.">Galaxies have no natural order, so the path is a choice: the shortest route the app can find that visits each one, starting from the one in the title. A different path would give a different melody over the same harmony.</span></p></div>
   <div><h3>Chords</h3><p><span data-g="For each galaxy, the nearest ones in space that come elsewhere on the path play their own notes an octave lower. More neighbours also means a louder note." data-p="Planets within the line-up window, as seen from the star, play together with the one crossing its marker.">For each galaxy, the nearest ones in space that come elsewhere on the path play their own notes an octave lower. More neighbours also means a louder note.</span></p></div>
   <div><h3>Likeness</h3><p><span data-g="Two galaxies are compared by type, colour, brightness and size. “80% alike” means that 80% of random pairs in the catalogue differ more than these two do." data-p="Two planets are compared by radius, mass, year length and temperature. “80% alike” means that 80% of random pairs in the catalogue differ more than these two do.">Two galaxies are compared by type, colour, brightness and size. “80% alike” means that 80% of random pairs in the catalogue differ more than these two do.</span></p></div>
   <div><h3>Distances</h3><p><span data-g="The nearest galaxies have measured distances. The rest are placed by the speed at which they recede (70 km/s per megaparsec), and the stretching this causes inside groups is squeezed out, so depth within a cluster is approximate. The catalogue is far richer in bright and nearby galaxies." data-p="Starting positions come from observed transits or closest approaches where they are published. Small errors in a year add up over time, so treat the alignments as typical, not as today’s sky. Mass is often a minimum or an estimate.">The nearest galaxies have measured distances. The rest are placed by the speed at which they recede (70 km/s per megaparsec), and the stretching this causes inside groups is squeezed out, so depth within a cluster is approximate. The catalogue is far richer in bright and nearby galaxies.</span></p></div>
@@ -658,6 +664,8 @@ T.forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.t)));showTab("scor
 </script>
 <style>
 #nowName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#picker{display:flex}#picker .btn,#picker select{margin-left:-1px}#selPiece{width:250px;color:var(--ink);border-color:var(--ink)}#btnRand{margin-left:8px!important}#now{align-items:center}#v3tip{position:absolute;z-index:4;pointer-events:none;background:rgba(0,0,0,.92);border:1px solid var(--line);padding:3px 8px;font-size:11.5px;white-space:nowrap}
+#spMain{display:flex;flex-direction:column;gap:8px;min-width:0}#hopBar,#hopBar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px}#spMode{display:flex}#spMode .btn+.btn{margin-left:-1px}#spMode .btn[aria-pressed="true"],#btnHopAuto[aria-pressed="true"]{background:#fff!important;color:#000;border-color:#fff}#btnSpAll{margin-left:auto}#hopBar2 .btn:disabled{opacity:.35;cursor:default}#hopMsg{min-height:17px}
+#gatePanel{position:absolute;left:var(--gut);top:80px;width:318px;max-height:calc(100% - 130px);overflow:auto;background:rgba(0,0,0,.86);border:1px solid var(--line);padding:10px;z-index:3;display:flex;flex-direction:column;gap:6px;font-size:11px}.gHead{display:flex;justify-content:space-between;text-transform:uppercase;letter-spacing:.1em;font-size:10px}.gHead b{font-weight:500}#gateRows{display:flex;flex-direction:column;gap:4px}.gRow{display:grid;grid-template-columns:9px 50px 98px minmax(0,1fr) 34px;gap:7px;align-items:center}.gRow i{width:9px;height:9px;border-radius:50%!important}.gRow b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gRow select{height:22px;padding:0 2px 0 6px;min-width:0}.gRow input{width:100%;height:20px}.gRow output{text-align:right}.gLine{border-top:1px solid var(--line);padding-top:7px}.gBtns{display:flex;gap:6px}#gateMsg:empty{display:none}
 #world{display:flex;align-self:center}header>div:first-child{align-items:center}#world .btn+.btn{border-left:0}#world .btn[aria-pressed="true"]{background:#fff!important;color:#000;border-color:#fff}
 #selColor{max-width:190px}#scaleBar{position:absolute;left:var(--gut);bottom:58px;font-size:10.5px;letter-spacing:.06em;color:#cfcfcf;pointer-events:none}#scaleBar i{display:block;height:5px;border:1px solid #cfcfcf;border-top:0;margin-bottom:3px}
 #legend3d{right:300px}
@@ -807,7 +815,7 @@ section.panel>p.small{max-width:96ch!important}
 }
 
 /* other panels: heights follow the screen */
-#spView{height:clamp(420px,calc(var(--panel-h) - 150px),860px)}
+#spView{height:clamp(380px,calc(var(--panel-h) - 250px),820px)}
 #evoWrap{max-height:max(420px,calc(var(--panel-h) - 230px))}
 #atlasGrid{grid-template-columns:minmax(0,clamp(420px,30vw,640px)) minmax(0,1fr);gap:var(--gut)}
 #cards{max-height:max(300px,calc(var(--panel-h) - 290px))}
@@ -840,6 +848,7 @@ section.panel>p.small{max-width:96ch!important}
 <script src="data/planets.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
+<script src="data/library.js"></script>
 <script src="universe.js"></script>
 <script>
 "use strict";
@@ -937,7 +946,7 @@ function compose(){
     for(let i=0;i<n;i++){
       const dis=P.plddt[i]<70, h=((i*2654435761)>>>0)%1000/1000, tb=offs[i];
       let kick,snare,clap=false,open=P.open[i];
-      if(S.mix.drums==="fold"){ kick=ncont[i]>=mean&&ncont[i]>=(i?ncont[i-1]:0)&&ncont[i]>(i<n-1?ncont[i+1]:0); snare=P.onset?P.onset[i]:i>0&&P.ss[i]!==P.ss[i-1]&&P.ss[i]!=="C"; if(P.sys) kick=P.ev[i].p===0&&P.ev[i].g===0&&!P.onset[i]; clap=P.sys?partners[i].length>1:far(i)&&!(i&&far(i-1)); }
+      if(S.mix.drums==="fold"){ kick=ncont[i]>=mean&&ncont[i]>=(i?ncont[i-1]:0)&&ncont[i]>(i<n-1?ncont[i+1]:0); snare=P.onset?P.onset[i]:i>0&&P.ss[i]!==P.ss[i-1]&&P.ss[i]!=="C"; if(P.sys) kick=P.ev[i].p===P.first&&P.ev[i].g===0&&!P.onset[i]; clap=P.sys?partners[i].length>1:far(i)&&!(i&&far(i-1)); }
       else { kick=P.hot[i]; snare=P.cool[i]; }
       if(dis){ kick=snare=clap=false; }
       const push=(p,v)=>events.push({b:tb,d:0.12,p,v,tr:4,i});
@@ -1467,7 +1476,7 @@ function svUI(){
   }
 }
 function svExport(){
-  const data={app:"music-of-the-spheres",v:2,saved:new Date().toISOString(),cues:cueMap,favs:favs};
+  const data={app:"music-of-the-spheres",v:2,saved:new Date().toISOString(),cues:cueMap,favs:favs,marks:MARKS};
   const blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
   const u=URL.createObjectURL(blob), a=document.createElement("a");
   a.href=u; a.download="music-of-the-spheres-saves.json"; document.body.append(a); a.click(); a.remove();
@@ -1498,6 +1507,7 @@ function svImport(file){
       if(any) np++;
     }
     for(const f of inF){ if(!f||!f.ref) continue; if(favs.some(x=>sameRef(x.ref,f.ref))) continue; favs.push(f); addedF++; }
+    if(d.marks&&typeof d.marks==="object"){ if($("selSvMode").value==="replace") MARKS={}; for(const k in d.marks) if(!MARKS[k]) MARKS[k]=d.marks[k]; STORE.set("marks",MARKS); if(cur.sys) regate(); }
     cueStore(); STORE.set("favs",favs);
     cueUI(); favUI(); svUI();
     $("svMsg").textContent=(old?"That file is from an older version, so only its favourites could be read. ":"")+
@@ -1675,7 +1685,9 @@ const HELP={
   selAudioOut:"Sends the built-in synths to a chosen audio device. Pick a virtual device such as BlackHole and record it on an audio track in Ableton to get the sound exactly as you hear it here.",
   btnAudioOut:"Browsers hide device names until you allow audio access once. This asks for that, then lists the outputs.",
   selColor:"What the colours mean. Real colour is measured starlight for galaxies and temperature for planets. Difference shows how unlike the pinned one each of them is, from green for alike to red for very different.",
-  btnRand:"Loads a random galaxy's surroundings or look-alikes, or a random planetary system. Use the arrows and the list beside it to go through the hand-picked pieces.",
+  btnHopAuto:"Keeps hopping to a similar one, never the same twice, while the music plays. Your route is the red line.",
+  btnGates:"A planet plays each time it passes one of its markers. Set how many it has, evenly spaced around its orbit, and turn them to shift when its notes fall. More markers, more notes: the planet keeps its real speed. Your settings are remembered for each star. Cues point at step numbers, so they shift when markers change.",
+  btnRand:"Loads a random galaxy's surroundings or look-alikes, or a random planetary system. Use the arrows and the list beside it to go through the pieces. The arrows stay within the kind you last chose in the Library.",
   selLook:"Survey map follows the way research maps show this data: points of light, with the crowding around them as a glow. Portraits draws each galaxy's catalogued type, far larger than life.",
   chkPath:"On: draws the whole route the music takes. Off: only the last few steps glow.",
   chkSpin:"Slowly rotates the model. Turn it off to hold a viewpoint.",
@@ -1692,7 +1704,7 @@ const HELP={
   txtSp:"Shows only those whose name contains this text.",
   chkSpSpin:"Slowly rotates the map.",
   selCmp:"The second piece to set beside the loaded one.",
-  btnRank:"Compares the loaded piece with every hand-picked one in this world.",
+  btnRank:"Compares the loaded piece with every piece in this library. It can take a few seconds the first time.",
   chkGhostB:"Draws the second piece to the right of the first.",
   chkDuet:"Plays the matching step of the second piece as a bell on top.",
   selFam:"By distance, neighbours are joined first. By likeness, galaxies of the same kind are.",

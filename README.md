@@ -18,7 +18,9 @@ installed. For Ableton Live, follow [SETUP.md](SETUP.md).
   step through them.
 - **Surprise me** picks somewhere at random.
 - Click a faint galaxy in the 3D view to travel to it.
-- **Library** finds any galaxy or planet by name; the space map lets you click one.
+- **Galaxy space / Planet space**: click any dot to jump there and play it. Hop to a
+  similar one, jump somewhere different, go back, or let it wander by itself.
+- **Library** holds about 500 pieces in 24 kinds, and finds anything else by name.
 
 ## How the idea carries over
 
@@ -43,6 +45,12 @@ folded into range and moved to the nearest note of the scale (Chromatic stays
 closest). Planets on stretched orbits rise in pitch as they swing past their star,
 the idea of Kepler's 1619 *Harmonices Mundi*. Much slower planets are also heard at
 evenly spaced markers along the orbit, or they would hardly ever play.
+
+**Markers** are where a planet plays. The main one sits on the red line, which for
+transiting planets is the direction of Earth. By default a planet gets one marker,
+doubled until it is heard at least once every 3.2 orbits of the fastest planet. Drag
+any marker or the red line in the view, or press **Markers** to set the number,
+position or silence of each planet. The planets keep their real speeds throughout.
 
 ## Alike and different
 
@@ -73,7 +81,8 @@ not detected filaments. **Portraits** draws each galaxy's catalogued type instea
 | `index.html` | The page and the shared engine: synth, MIDI, Ableton, score, looping |
 | `universe.js` | Everything about galaxies and planets |
 | `data/` | The catalogues, and [their licences](data/LICENSE.md) |
-| `tools/build_universe.py` | Rebuilds `data/` from the latest catalogues |
+| `tools/build_universe.py` | Rebuilds the catalogues in `data/` from their sources |
+| `tools/build_library.js` | Chooses the library from the catalogues, by the rules written in it |
 | `tools/mac-setup.sh` | Sets up a Mac for Ableton |
 | `vendor/` | three.js r128 (MIT) |
 
