@@ -1,5 +1,5 @@
 #!/bin/bash
-# Protein fold music - Mac setup.
+# Music of the spheres - Mac setup.
 # Turns on the IAC MIDI driver, optionally installs BlackHole, and checks both.
 # The two switches inside Ableton Live are left to you: Live keeps them in its
 # own preferences file, and editing that behind its back can lose settings.

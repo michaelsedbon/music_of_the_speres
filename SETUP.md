@@ -17,16 +17,17 @@ There is a script that does the Mac side for you: see
 | Ableton Live | Only for steps 3 to 6 |
 | BlackHole | Only for step 6 |
 
-Nothing is installed to run the app itself, and nothing is sent anywhere. Every
-file it uses sits in this folder.
+Nothing is installed to run the app itself. Every file it needs sits in this
+folder. The one thing it fetches is optional sky photos of galaxies, from the CDS
+archive in Strasbourg; untick **Photos** in the viewer to stop that.
 
 ---
 
 ## 1. Open the app
 
 ```
-git clone https://github.com/michaelsedbon/protein-fold-music.git
-cd protein-fold-music
+git clone https://github.com/michaelsedbon/music_of_the_speres.git
+cd music_of_the_speres
 open -a "Google Chrome" index.html
 ```
 
@@ -114,10 +115,10 @@ The app sends on five MIDI channels:
 
 | Channel | Voice |
 |---|---|
-| 1 | Melody — one note per residue |
-| 2 | Chords — residues that touch in the fold |
-| 3 | Bass — roots on helices, fifths on strands |
-| 4 | Second protein, in the fold comparison view |
+| 1 | Melody — one note per galaxy, or per planet crossing |
+| 2 | Chords — galaxies close in space, or planets lined up |
+| 3 | Bass — knots and filaments, or the outermost planet |
+| 4 | Second piece, in the Compare tab |
 | 10 | Drums — kick 36, snare 38, clap 39, closed hat 42, open hat 46 |
 
 For each voice you want to hear, add a MIDI track in Live:
@@ -213,7 +214,7 @@ captured audio sits slightly behind Live's instruments. Nudge the clip earlier
 afterwards, or drop the buffer to 128 while recording.
 
 A nice thing this unlocks: run both at once. The MIDI plays Live's instruments
-while the app's own synth comes in on the audio track — same protein, two
+while the app's own synth comes in on the audio track — same piece, two
 voices, blend to taste.
 
 ---
@@ -235,24 +236,23 @@ Run it with `--check` to look without changing anything.
 
 ## Cues and favourites
 
-**Cues mark stretches on a protein.** Each protein keeps its own eight, and
-they come back whenever you load it — cue 3 on rhodopsin and cue 3 on a kinase
-are different places. Loop a stretch (shift-drag the top strip of the score),
+**Cues mark stretches of a piece.** Each piece keeps its own eight, and they
+come back whenever you load it — cue 3 on the Virgo Cluster and cue 3 on
+TRAPPIST-1 are different places. Loop a stretch (shift-drag the top strip of the score),
 then press **Save cue** or **Shift** and a digit. Keys **1**–**8** loop them
 back, and shift-clicking a square clears it.
 
 A cue holds the stretch and nothing else, so pressing one moves the loop and
 leaves your scale, tempo, note value and synth exactly where they were. An
-evolved variant inherits the cues of the protein it came from, since the
-residue numbering is the same.
+imagined version from **Let time run** shares the cues of the piece it came from.
 
-**Favourites are proteins**, not places in them, so they are not tied to any
-one protein. The star beside the name adds one.
+**Favourites are whole pieces**, not places in them, galaxies and planets
+together. The star beside the name adds one.
 
 Both live in the browser, which keeps them for one site on one machine — the
 copy you open from a file and the copy on the web each have their own. The
-**Saved** tab can write every protein's cues and all your favourites to
-`protein-fold-music-saves.json` and read them back, adding to what is there or
+**Saved** tab can write every piece's cues and all your favourites to
+`music-of-the-spheres-saves.json` and read them back, adding to what is there or
 replacing it. Loading the same file twice adds nothing the second time.
 
 ---

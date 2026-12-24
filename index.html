@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Protein fold music</title>
-<meta name="claude:search" content="An instrument that turns AlphaFold protein structures into music. Pick a protein fold, choose a musical scale for the 20 amino acids, and listen while a 3D model, a piano roll and a contact map light up together. Covers helical, sheet, repeat, membrane and intrinsically disordered proteins, and loads your own AlphaFold PDB or mmCIF files. Protein sonification, protein music, MIDI from residue contacts.">
+<title>Music of the spheres</title>
+<meta name="description" content="An instrument that turns real galaxies and real planetary systems into music.">
 <style>
 /* Black room, white data, one red line. Stage (3D + contact map) on top, score below, fold atlas last. */
 :root{
@@ -60,16 +60,16 @@ header p{max-width:62ch}
 </style>
 <header>
   <div>
-    <h1>Protein fold music</h1>
-    <p class="mute">Each residue is a note. Residues that touch in the folded structure sound together as chords, so the fold shapes the harmony.</p>
+    <h1>Music of the spheres</h1>
+    <p class="mute"><span data-g="Each galaxy is a note. Galaxies that lie close together in space sound together as chords, so the cosmic web shapes the harmony." data-p="Each time a planet crosses a marker on its orbit it plays a note. Planets that line up sound together, so the orbits shape the harmony.">Each galaxy is a note. Galaxies that lie close together in space sound together as chords, so the cosmic web shapes the harmony.</span></p>
   </div>
   <div id="now" aria-live="polite">
-    <span id="nowName">Loading structures…</span>
+    <span id="nowName">Loading the universe…</span>
     <span class="tag" id="nowTag"></span>
-    <button class="btn" id="btnFav" aria-pressed="false" title="Keep this protein in your favourites">\u2606 Favourite</button>
-    <a id="nowLink" class="small" href="https://alphafold.ebi.ac.uk/" target="_blank" rel="noopener">AlphaFold DB</a>
+    <button class="btn" id="btnFav" aria-pressed="false" title="Keep this piece in your favourites">\u2606 Favourite</button>
+    <a id="nowLink" class="small" href="#" target="_blank" rel="noopener" hidden></a>
   </div>
-  <div id="hdTools"><button class="btn" id="btnFull">Full screen</button></div>
+  <div id="hdTools"><span id="world" role="group" aria-label="World"><button class="btn" id="btnWG" aria-pressed="true">Galaxies</button><button class="btn" id="btnWP" aria-pressed="false">Planets</button></span><button class="btn" id="btnFull">Full screen</button></div>
 </header>
 
 <style>
@@ -83,29 +83,29 @@ header p{max-width:62ch}
     <button class="btn primary" id="btnPlay">▶ Play</button>
     <button class="btn" id="btnStop">Stop</button>
     <label class="c"><input type="checkbox" id="chkLoop"> Loop</label>
-    <button class="btn" id="btnLoopSeg" title="Loop the helix, strand or loop that is playing now">Loop this segment</button>
-    <button class="btn" id="btnLoopClear" hidden>Whole protein</button>
+    <button class="btn" id="btnLoopSeg" title="Loop the stretch of structure that is playing now">Loop this segment</button>
+    <button class="btn" id="btnLoopClear" hidden>Whole piece</button>
   </div>
   <div class="sep"></div>
   <div class="grp" id="grpP" role="group" aria-label="Pitch" data-k="Pitch">
     <label class="f">Scale<select id="selScale"></select></label>
     <label class="f">Root<select id="selRoot"></select></label>
-    <label class="f">Order amino acids by<select id="selOrder"></select></label>
+    <label class="f"><span>Pitch follows</span><select id="selOrder"></select></label>
   </div>
   <div class="sep"></div>
   <div class="grp" id="grpM" role="group" aria-label="Mapping" data-k="Mapping">
     <label class="f">Tempo <output id="outTempo">132</output><input type="range" id="rngTempo" min="50" max="240" value="132"></label>
     <label class="f">Note value<select id="selRate"></select></label>
-    <label class="f">Contact distance <output id="outCut">8 Å</output><input type="range" id="rngCut" min="5" max="12" step="0.5" value="8"></label>
-    <label class="f">Skip chain neighbours <output id="outSep">6</output><input type="range" id="rngSep" min="3" max="24" value="6"></label>
+    <label class="f"><span data-g="Chord reach" data-p="Line-up window">Chord reach</span> <output id="outCut">8</output><input type="range" id="rngCut" min="5" max="12" step="0.5" value="8"></label>
+    <label class="f"><span data-g="Skip path neighbours" data-p="Skip nearest moments">Skip path neighbours</span> <output id="outSep">6</output><input type="range" id="rngSep" min="3" max="24" value="6"></label>
     <label class="f">Chord size<select id="selVoices"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
     <label class="f">Volume<input type="range" id="rngVol" min="0" max="100" value="70"></label>
   </div>
   <div class="sep"></div>
   <div class="grp col" id="grpR" role="group" aria-label="Rules" data-k="Rules">
-    <label class="c"><input type="checkbox" id="chkRhythm" checked> Rhythm from helix, sheet, loop</label>
-    <label class="c"><input type="checkbox" id="chkBass" checked> Bass follows helices and strands</label>
-    <label class="c"><input type="checkbox" id="chkWander" checked> Disordered regions drift</label>
+    <label class="c"><input type="checkbox" id="chkRhythm" checked> <span data-g="Rhythm from knots and filaments" data-p="Rhythm from the real orbits">Rhythm from knots and filaments</span></label>
+    <label class="c"><input type="checkbox" id="chkBass" checked> <span data-g="Bass follows knots and filaments" data-p="Bass follows the outermost planet">Bass follows knots and filaments</span></label>
+    <label class="c"><input type="checkbox" id="chkWander" checked> <span data-g="Lonely galaxies drift" data-p="Eccentric planets drift">Lonely galaxies drift</span></label>
   </div>
   <div class="grp" id="midiGrp" role="group" aria-label="MIDI and audio link" data-k="Link" hidden>
     <button class="btn" id="btnMidiOut">Connect MIDI out</button>
@@ -162,23 +162,26 @@ header p{max-width:62ch}
   <div id="view3d">
     <div id="readout"><div id="rdRes">&nbsp;</div><div id="rdSub">Drag to rotate, scroll to zoom</div></div>
     <div id="viewOpts">
-      <label class="c">Colour <select id="selColor"><option value="ss">Secondary structure</option><option value="plddt">AlphaFold confidence</option><option value="pitch">Pitch</option></select></label>
+      <label class="c">Colour <select id="selColor"><option value="real">Real colour or heat</option><option value="diff">Difference from the pinned one</option><option value="grp">Similarity group</option><option value="ss">Structure</option><option value="pitch">Pitch</option></select></label>
+      <label class="c"><input type="checkbox" id="chkDuel" checked> Differences</label>
       <label class="c"><input type="checkbox" id="chkSpin" checked> Spin</label>
     </div>
+    <div id="duel"><div id="duTop"><figure><div class="ph"><canvas id="duA"></canvas><img id="phA" alt="" hidden></div><figcaption><i>Pinned</i><b id="duAn"></b></figcaption></figure><figure><div class="ph"><canvas id="duB"></canvas><img id="phB" alt="" hidden></div><figcaption><i>Now</i><b id="duBn"></b></figcaption></figure></div>
+      <div id="duPct"></div><div id="duRows"></div><div id="duFoot"><button class="btn" id="btnPin">Pin this one</button><label class="c" id="duPhoto"><input type="checkbox" id="chkPhoto" checked> Photos</label></div><div id="duSrc" class="mute"></div></div>
     <div id="legend3d"></div><i id="xh"></i><i id="xv"></i>
   </div>
   <div id="moveBar">
     <button class="btn" id="btnSweep">Sweep a cutting plane</button>
     <label class="f" style="flex:1;min-width:140px">Plane position<input type="range" id="rngPlane" min="0" max="1000" value="0" style="width:100%"></label>
     <label class="c"><input type="checkbox" id="chkTouch"> Play what the pointer touches</label>
-    <p class="mute small" style="flex-basis:100%">The plane crosses your view from left to right and plays each residue it cuts, so notes follow position in space instead of position along the chain. Rotate the protein and sweep again for a different tune. Click any residue to jump the music there.</p>
+    <p class="mute small" style="flex-basis:100%"><span data-g="The plane crosses your view from left to right and plays each galaxy it cuts, so notes follow position in space instead of position along the path. Rotate and sweep again for a different tune. Click any galaxy to jump there. They are drawn larger than life, but true to one another." data-p="The plane crosses your view from left to right and plays each marker it cuts. White dots are the main markers, grey dots the extra ones slow planets need. Click a planet to jump to its next note. Orbits are drawn on a logarithmic scale and planets larger than life.">The plane crosses your view from left to right and plays each galaxy it cuts, so notes follow position in space instead of position along the path. Rotate and sweep again for a different tune. Click any galaxy to jump there. They are drawn larger than life, but true to one another.</span></p>
   </div>
   </div>
   <div class="panel" id="side">
     <div>
-      <h2>Contact map</h2>
-      <p class="mute small">Every dot is a pair of residues close in space. The crosshair follows the note being played. Click to jump there.</p>
-      <div class="cmLegend"><span><i style="background:var(--helix)"></i>Helix on helix</span><span><i style="background:var(--strand)"></i>Strand on strand</span><span><i style="background:#fff"></i>Other contacts</span></div>
+      <h2><span data-g="Neighbour map" data-p="Line-up map">Neighbour map</span></h2>
+      <p class="mute small"><span data-g="Every dot is a pair of galaxies close in space. The crosshair follows the note being played. Click to jump there." data-p="Bright dots are planets lined up with each other. Grey stripes are moments when the whole system returns to a similar arrangement. Clean stripes mean resonance. Click to jump there.">Every dot is a pair of galaxies close in space. The crosshair follows the note being played. Click to jump there.</span></p>
+      <div class="cmLegend"><span><i style="background:var(--helix)"></i><span data-g="Knot to knot" data-p="Small to small">Knot to knot</span></span><span><i style="background:var(--strand)"></i><span data-g="Filament to filament" data-p="Giant to giant">Filament to filament</span></span><span><i style="background:#fff"></i><span data-g="Other neighbours" data-p="Other line-ups">Other neighbours</span></span></div>
     </div>
     <div id="cmapWrap"><canvas id="cmap"></canvas></div>
     <div id="stats"></div>
@@ -225,37 +228,37 @@ header p{max-width:62ch}
 .key.on span{color:#111}
 </style>
 <nav id="tabs" role="tablist" aria-label="Panels">
-<button role="tab" data-t="score">Score</button><button role="tab" data-t="mixSec">Synth and routing</button><button role="tab" data-t="spaceSec">Protein space</button><button role="tab" data-t="evoSec">Family tree</button><button role="tab" data-t="mutSec">Evolve</button><button role="tab" data-t="atlas">Fold library</button><button role="tab" data-t="cmpSec">Compare folds</button><button role="tab" data-t="savedSec">Saved</button><button role="tab" data-t="about">About</button>
+<button role="tab" data-t="score">Score</button><button role="tab" data-t="mixSec">Synth and routing</button><button role="tab" data-t="spaceSec"><span data-g="Galaxy space" data-p="Planet space">Galaxy space</span></button><button role="tab" data-t="evoSec">Tree</button><button role="tab" data-t="mutSec">Let time run</button><button role="tab" data-t="atlas">Library</button><button role="tab" data-t="cmpSec">Compare</button><button role="tab" data-t="savedSec">Saved</button><button role="tab" data-t="about">About</button>
 </nav>
 <section class="panel" id="score">
   <div id="scoreHead">
-    <div><h2>Score</h2><p class="mute small">Time runs left to right along the chain, from N-terminus to C-terminus. Click anywhere to jump. Shift-drag on the top strip to loop any stretch, then drag the loop's edges to resize it.</p></div>
+    <div><h2>Score</h2><p class="mute small"><span data-g="Time runs left to right along a path from galaxy to galaxy." data-p="Time runs left to right, and is real time: one beat is one orbit of the innermost planet.">Time runs left to right along a path from galaxy to galaxy.</span> Click anywhere to jump. Shift-drag on the top strip to loop any stretch, then drag the loop's edges to resize it.</p></div>
     <div id="rollLegend">
-      <span><i style="background:var(--ink)"></i>Melody: the residue itself</span>
-      <span><i style="background:transparent;border:1.5px solid var(--ink)"></i>Chord: residues touching it</span>
-      <span><i style="background:#5a5a5a"></i>Bass: helix or strand</span>
+      <span><i style="background:var(--ink)"></i><span data-g="Melody: the galaxy itself" data-p="Melody: the planet crossing">Melody: the galaxy itself</span></span>
+      <span><i style="background:transparent;border:1.5px solid var(--ink)"></i><span data-g="Chord: galaxies near it" data-p="Chord: planets lined up with it">Chord: galaxies near it</span></span>
+      <span><i style="background:#5a5a5a"></i><span data-g="Bass: knot or filament" data-p="Bass: outermost planet">Bass: knot or filament</span></span>
       <span><i style="background:var(--accent);height:4px;width:8px"></i>Drums: lane under the notes</span>
       <span id="lgB" hidden><i style="background:#fff;height:4px"></i>Second voice: <b id="lgBname"></b></span>
     </div>
   </div>
   <div id="loopBar">
     <strong>Loop</strong>
-    <label class="c">from residue <input type="number" id="numLoopA" min="1" value="1"></label>
+    <label class="c">from step <input type="number" id="numLoopA" min="1" value="1"></label>
     <label class="c">to <input type="number" id="numLoopB" min="1" value="1"></label>
     <button class="btn" id="btnLoopIn" title="Start the loop at the playhead">Start here</button>
     <button class="btn" id="btnLoopOut" title="End the loop at the playhead">End here</button>
-    <button class="btn" id="btnLoopPrev" title="Move the loop to the previous helix, strand or loop">◀ Segment</button>
-    <button class="btn" id="btnLoopNext" title="Move the loop to the next helix, strand or loop">Segment ▶</button>
+    <button class="btn" id="btnLoopPrev" title="Move the loop to the previous stretch of structure">◀ Segment</button>
+    <button class="btn" id="btnLoopNext" title="Move the loop to the next stretch of structure">Segment ▶</button>
     <button class="btn" id="btnLoopHalf" title="Halve the loop length">÷2</button>
     <button class="btn" id="btnLoopDouble" title="Double the loop length">×2</button>
     <label class="c"><input type="checkbox" id="chkSnap"> Snap to whole bars</label>
-    <label class="c"><input type="checkbox" id="chkKeepLoop" checked> Keep this segment when switching protein</label>
+    <label class="c"><input type="checkbox" id="chkKeepLoop" checked> Keep this segment when switching piece</label>
     <span class="mute small" id="loopInfo"></span>
   </div>
-  <canvas id="over" aria-label="Whole-chain overview"></canvas>
+  <canvas id="over" aria-label="Overview of the whole piece"></canvas>
   <canvas id="roll" aria-label="Piano roll"></canvas>
-  <div id="keys" aria-label="Amino acid keyboard, low to high pitch"></div>
-  <p class="mute small">The 20 amino acids from lowest to highest note. Click a key to hear it. Keys light up as the protein plays.</p>
+  <div id="keys" aria-label="Keyboard, low to high pitch"></div>
+  <p class="mute small">The 20 steps from lowest to highest note, with what lands on each. Click a key to hear it. Keys light up as the piece plays.</p>
 </section>
 
 <style>
@@ -280,7 +283,7 @@ header p{max-width:62ch}
   </div>
   <div id="strips"></div>
   <div id="fxRow"></div>
-  <p class="mute small" style="max-width:90ch">Drums play one step per residue. Fold groove: kick on the most buried residues, snare where a helix or strand begins, clap on entering a long-range contact, open hat on glycine and proline, closed hat elsewhere with confidence as loudness. Hydrophobic pulse: kick on greasy residues and snare on charged ones, which beats every 3 to 4 steps in a helix and every 2 in a strand. Disordered stretches thin out to faint hats.</p>
+  <p class="mute small" style="max-width:90ch"><span data-g="Drums play one step per galaxy. Structure groove: kick in the most crowded spots, snare where a knot or filament begins, clap when the path returns near a place it left long ago, open hat on barred spirals, closed hat elsewhere. Colour pulse: kick on red galaxies and snare on blue ones. Lonely stretches thin out to faint hats." data-p="Structure groove: the innermost planet keeps kick and snare, clap when three or more planets line up, open hat on the outermost planet, closed hat elsewhere. Colour pulse: kick on giants and snare on small planets.">Drums play one step per galaxy. Structure groove: kick in the most crowded spots, snare where a knot or filament begins, clap when the path returns near a place it left long ago, open hat on barred spirals, closed hat elsewhere. Colour pulse: kick on red galaxies and snare on blue ones. Lonely stretches thin out to faint hats.</span></p>
 </section>
 
 <style>
@@ -314,31 +317,29 @@ header p{max-width:62ch}
 </style>
 <section class="panel" id="spaceSec">
   <div>
-    <h2>Protein space</h2>
-    <p class="mute small" style="max-width:90ch" id="spLead">A 3D map of protein shapes. Proteins with similar folds sit close together. The axes have no meaning; only distances do. Drag to rotate, scroll to zoom, click a point to load and play that protein.</p>
+    <h2><span data-g="Galaxy space" data-p="Planet space">Galaxy space</span></h2>
+    <p class="mute small" style="max-width:90ch" id="spLead"></p>
   </div>
   <div id="spGrid">
     <div id="spView"><div id="spTip"></div></div>
     <div id="spSide">
       <div id="spCtl">
-        <label class="f">Colour by<select id="selSpColor">
-          <option value="lin">Lineage</option><option value="rg">Where the family occurs</option><option value="cl">Fold cluster</option><option value="ssc">Helix and sheet class</option>
-          <option value="oz">Composition outlier score</option><option value="hy">Hydrophobic residues</option><option value="ch">Net charge per residue</option><option value="n">Chain length</option><option value="pm">AlphaFold confidence</option></select></label>
-        <label class="f">Find by name<input type="text" id="txtSp" placeholder="e.g. kinase" size="14" autocomplete="off"></label>
-        <label class="c"><input type="checkbox" id="chkSpSpin" checked> Spin</label>
+        <label class="f">Arrange by<select id="selSpLay"><option value="like">Likeness</option><option value="real">Real position</option></select></label>
+        <label class="f">Colour by<select id="selSpColor"></select></label>
+        <label class="f">Find by name<input type="text" id="txtSp" size="12" autocomplete="off"></label>
+        <label class="c"><input type="checkbox" id="chkSpSpin"> Spin</label>
       </div>
       <div id="spLin"></div>
       <div style="display:flex;flex-direction:column;gap:3px">
-        <label class="c"><input type="checkbox" id="chkSpGrp"> Only proteins with look-alikes (the islands)</label>
-        <label class="c"><input type="checkbox" id="chkSpOwn"> Only families confined to one lineage</label>
-        <label class="c"><input type="checkbox" id="chkSpNovel"> Only those with no look-alike shape in other lineages</label>
-        <label class="c"><input type="checkbox" id="chkSpOut"> Only composition outliers</label>
+        <label class="c"><input type="checkbox" id="chkSp1"> <span data-g="Only Messier and named galaxies" data-p="Only systems with several known planets">Only Messier and named galaxies</span></label>
+        <label class="c"><input type="checkbox" id="chkSp2"> <span data-g="Only the galaxies in this piece" data-p="Only the planets in this piece">Only the galaxies in this piece</span></label>
+        <label class="c"><input type="checkbox" id="chkSp3"> <span data-g="Only oddities, far from the average" data-p="Only oddities, far from the average">Only oddities, far from the average</span></label>
+        <label class="c"><input type="checkbox" id="chkSp4"> <span data-g="Only barred spirals" data-p="Only Earth-sized and mild (200 to 330 K)">Only barred spirals</span></label>
       </div>
-      <div id="spInfo"><span class="mute">Click a point to see what it is, where its family occurs across life, and its closest shapes.</span></div>
+      <div id="spInfo"><span class="mute">Click a point to see what it is and what it is most like.</span></div>
     </div>
   </div>
   <div id="spLegend"></div>
-  <div id="spFind"></div>
   <ul class="mute small" id="spNotes"></ul>
 </section>
 
@@ -355,20 +356,20 @@ header p{max-width:62ch}
 </style>
 <section class="panel" id="evoSec">
   <div>
-    <h2>Family tree</h2>
-    <p class="mute small" style="max-width:92ch">How one protein family diversified. The tips on the right are proteins alive today. Every branching point is an ancestor that no longer exists: its sequence is inferred from its descendants, and its shape is borrowed from the closest living relative. Click a tip or a branching point to load and play it. With a loop set, the same stretch keeps playing as you move, so you can hear one piece of the protein change through time.</p>
+    <h2>Tree</h2>
+    <p class="mute small" style="max-width:92ch"><span data-g="Which galaxies belong together. Joined by distance, the tree shows what gravity holds most tightly and what is likely to fall together. Joined by likeness, it shows which galaxies are of a kind. Click a branch to hear only its members." data-p="Which planetary systems are built alike. The tree joins the systems most similar to the one that is loaded. Click a name to load and play it.">Which galaxies belong together. Joined by distance, the tree shows what gravity holds most tightly and what is likely to fall together. Joined by likeness, it shows which galaxies are of a kind. Click a branch to hear only its members.</span></p>
   </div>
   <div id="evoBar">
-    <label class="f">Family<select id="selFam"><option value="">Choose a family</option></select></label>
-    <button class="btn" id="btnEvoUp">Step back to the ancestor</button>
-    <button class="btn" id="btnEvoWalk">Walk from the oldest ancestor to here</button>
+    <label class="f">Join by<select id="selFam"><option value="near">Distance: who falls together</option><option value="like">Likeness: who is of a kind</option></select></label>
+    <button class="btn" id="btnEvoUp">Step out to the larger group</button>
+    <button class="btn" id="btnEvoWalk">Walk outward from here</button>
     <span class="mute small" id="evoMsg"></span>
   </div>
   <div id="evoGrid">
     <div id="evoWrap"><canvas id="evoTree"></canvas></div>
-    <div id="evoInfo"><span class="mute">Load a protein that belongs to one of these families, or choose a family, to see its tree.</span></div>
+    <div id="evoInfo"></div>
   </div>
-  <p class="mute small" style="max-width:92ch">Living proteins are cousins, not ancestors of one another. What is older or younger here are the branching points: the path from a protein back to the left edge lists its ancestors, oldest last, and everything to the right of a branching point descends from it. Trees were built with MAFFT and IQ-TREE (LG+G4) and rooted at the midpoint, so the position of the oldest ancestor is approximate. The drawing shows the branching order only; branch lengths are not to scale. Ancestral residues the method is unsure about play with the same drifting sound as disordered regions.</p>
+  <p class="mute small" style="max-width:92ch">This is not a family tree. Galaxies and planets do not descend from one another, and no catalogue records which galaxies have already merged. The branches come only from measured positions and properties today. The drawing shows the joining order; branch lengths are not to scale.</p>
 </section>
 
 <style>
@@ -392,67 +393,49 @@ header p{max-width:62ch}
 </style>
 <section class="panel" id="mutSec">
   <div>
-    <h2>Evolve</h2>
-    <p class="mute small">Mutate the protein at random and keep only the changes evolution could have kept, then let a small population drift over generations and listen to the melody move. Every variant here is invented: it is a guess about what this protein tolerates, not a protein anyone has made or folded.</p>
+    <h2>Let time run</h2>
+    <p class="mute small"><span data-g="Start from the real universe and push it: let gravity gather and merge the galaxies, swap them for others of their kind, or scatter them at random to hear what structure was contributing. Everything after step 0 is imagined." data-p="Start from the real system and push it: let the orbits drift into resonance, knock them out of step, swap planets for others of their kind, or restart them from random places. Everything after step 0 is imagined.">Start from the real universe and push it: let gravity gather and merge the galaxies, swap them for others of their kind, or scatter them at random to hear what structure was contributing. Everything after step 0 is imagined.</span></p>
   </div>
   <div id="mutBar">
-    <label class="f">Region<select id="selMutReg"><option value="loop">The looped segment</option><option value="all">The whole protein</option></select></label>
-    <label class="f">Mutations each generation<input type="range" id="rngMutN" min="1" max="8" value="2"><output id="outMutN">2</output></label>
-    <label class="f">How credible a change must be<select id="selMutStr"><option value="0">Anything plausible</option><option value="1" selected>Normal</option><option value="2">Strict</option><option value="3">Only what relatives show</option></select></label>
-    <label class="f">Selection<select id="selMutSel"><option value="pur">Purifying: keep what works</option><option value="drift">Neutral drift</option><option value="dir">Toward a relative</option><option value="mus">Musical: smoother melody</option></select></label>
-    <label class="f" id="mutTgtWrap" hidden>Toward<select id="selMutTgt"></select></label>
-    <label class="f">Population<input type="range" id="rngMutPop" min="1" max="12" value="6"><output id="outMutPop">6</output></label>
-    <label class="f">Most it may change<input type="range" id="rngMutMax" min="5" max="100" step="5" value="40"><output id="outMutMax">40%</output></label>
+    <label class="f">Applies to<select id="selMutReg"><option value="all">The whole piece</option><option value="loop">The looped segment</option></select></label>
+    <label class="f">How far each step goes<input type="range" id="rngMutN" min="1" max="8" value="2"><output id="outMutN">2</output></label>
+    <label class="f">Strength<select id="selMutStr"><option value="0">Gentle</option><option value="1" selected>Normal</option><option value="2">Strong</option><option value="3">Extreme</option></select></label>
+    <label class="f">What happens<select id="selMutSel"></select></label>
   </div>
   <div id="mutBar2">
-    <button class="btn primary" id="btnMutRun">Run 20 generations</button>
-    <button class="btn" id="btnMutStep">One generation</button>
+    <button class="btn primary" id="btnMutRun">Run 20 steps</button>
+    <button class="btn" id="btnMutStep">One step</button>
     <button class="btn" id="btnMutReset">Back to the original</button>
-    <button class="btn" id="btnMutKeep">Keep this variant</button>
-    <label class="c"><input type="checkbox" id="chkMutPlay" checked> Play each generation</label>
+    <button class="btn" id="btnMutKeep">Keep this version</button>
+    <label class="c"><input type="checkbox" id="chkMutPlay" checked> Play each step</label>
     <span class="mute small" id="mutProf"></span>
   </div>
   <div id="mutGrid">
     <div id="mutLeft">
-      <div id="mutHead" class="mute small">Generation 0: the protein as it is.</div>
+      <div id="mutHead" class="mute small">Step 0</div>
       <div id="mutLog"></div>
     </div>
     <div id="mutInfo">
-      <h3>What this position tolerates</h3>
-      <p class="mute small" id="mutTolMsg">Click a residue in the structure, or play, to see which amino acids could sit there.</p>
+      <h3>What could stand in here</h3>
+      <p class="mute small" id="mutTolMsg">Play, or click something in the view, to see its closest matches.</p>
       <div id="mutTol"></div>
       <h3 style="margin-top:4px">Changes so far</h3>
       <div id="mutList" class="mute small">None yet.</div>
     </div>
   </div>
   <details id="mutHow">
-    <summary>How the score on each tile is worked out</summary>
+    <summary>What the simulation does and leaves out</summary>
     <div class="howBody">
-      <p>Every change is given one number, in <b>bits of evidence</b>. Zero means the change is no more likely than chance. Above zero, the evidence favours it; below zero, it argues against. The change is accepted when that number reaches the threshold set by <i>How credible a change must be</i>: anything plausible &minus;1.7, normal &minus;0.5, strict +0.5, only what relatives show +1.4.</p>
-      <p class="mute">score = evidence &minus; penalties</p>
-      <h3>Evidence: what relatives carry here</h3>
-      <p>The family tree for this protein gives an alignment, so every residue has a column shared with its relatives. The score is the base-2 logarithm of how often the family's living members carry the new residue in that column, against how often that residue appears in proteins generally. A pseudocount of 1.4 keeps a residue nobody happens to carry from being ruled out outright, and the result is held between &minus;5 and +4. A column where every relative agrees therefore punishes every other residue hard, and a column that varies freely allows almost anything.</p>
-      <p>Proteins with no family tree fall back to the BLOSUM62 substitution score for the pair of residues, scaled by 0.55. That is chemistry alone: it knows nothing about this position.</p>
-      <h3>Penalties: what the structure around the position allows</h3>
-      <p>Each penalty below is scaled by two things read from the structure already on screen. <b>Burial</b> is the number of C&beta; atoms within 10 &Aring;: under 14 counts as surface and switches the penalties off, 26 or more counts as fully buried. <b>Flexibility</b>: where AlphaFold confidence is below 70 the penalties drop to a third, because a disordered stretch tolerates nearly anything.</p>
-      <table class="howT">
-        <tr><th>What</th><th>When</th><th>Cost</th></tr>
-        <tr><td>Losing water-hating character in the core</td><td>Buried positions</td><td>0.33 per unit of hydropathy lost</td></tr>
-        <tr><td>Changing the volume in the core</td><td>Buried positions</td><td>1.3 per 55 &Aring;&sup3; added, 0.5 per 55 &Aring;&sup3; removed</td></tr>
-        <tr><td>Putting in a proline, which breaks the backbone's hydrogen bonding</td><td>Helix / strand / loop</td><td>3.2 / 2.4 / 0.3</td></tr>
-        <tr><td>Putting in a glycine, which lets the backbone flop</td><td>Helix or strand</td><td>0.8</td></tr>
-        <tr><td>Taking out a glycine at a tight turn (its two neighbours within 5.6 &Aring;)</td><td>Anywhere</td><td>1.6</td></tr>
-        <tr><td>Taking out a cysteine that probably forms a disulfide (C&beta; within 4.8 &Aring; of another cysteine)</td><td>Anywhere</td><td>2.6</td></tr>
-      </table>
-      <h3>What it cannot see</h3>
-      <p>It does not fold the variant, and the shape on screen stays the original's. It knows nothing about the protein's job: an active site, a binding partner, a ligand or a membrane will often be the real reason a position cannot change, and a residue conserved for those reasons is only caught here when the relatives happen to show it. Agreement among relatives is also not independent evidence, since they are related to each other, so a family of close cousins overstates its case. Treat a passing score as "this looks like something evolution has allowed", not as "this protein still works".</p>
+      <p><b>Gravity</b> gives each galaxy a mass from its brightness, 50 times the mass of the Sun for every Sun of light, to stand in for its dark matter. All start at rest, are pulled by one another, and merge when they come close. A merger of near equals becomes an elliptical. The pull is sped up so that something happens within a few steps, and the expansion of space, gas and star birth are left out. Real motions across the sky are unknown for almost all of these galaxies, so this is not a forecast.</p>
+      <p><b>Migration</b> slides each pair of neighbouring orbits toward the nearest simple ratio. Real young planets are thought to be carried into such ratios by the disc they form in. <b>Knocks</b> change years and stretch orbits by random amounts, with no test of whether the result would be stable.</p>
+      <p><b>Look-alikes</b> are drawn from the real catalogue. Strength sets how far down the list of matches a swap may go. <b>Scattering</b> keeps the members and throws away the arrangement.</p>
     </div>
   </details>
 </section>
 <section class="panel" id="savedSec">
   <div>
     <h2>Saved</h2>
-    <p class="mute small" style="max-width:85ch">Cues mark stretches <em>on a protein</em>. Each protein keeps its own eight, and they come back whenever you load it. A cue holds the stretch alone, so pressing one moves the loop and leaves your scale, tempo, note value and synth exactly as they are. Favourites are the proteins themselves, and they are not tied to any one of them. Keyboard: <b>1</b>–<b>8</b> loop a cue, <b>Shift</b> and a digit saves over one.</p>
+    <p class="mute small" style="max-width:85ch">Cues mark stretches <em>of a piece</em>. Each piece keeps its own eight, and they come back whenever you load it. A cue holds the stretch alone, so pressing one moves the loop and leaves your scale, tempo, note value and synth exactly as they are. Favourites are the pieces themselves, galaxies and planets together. Keyboard: <b>1</b>–<b>8</b> loop a cue, <b>Shift</b> and a digit saves over one.</p>
   </div>
   <h3 style="margin:18px 0 0;font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mute)">Cues</h3>
   <p class="mute small" id="svWho" style="margin:6px 0 0"></p>
@@ -460,7 +443,7 @@ header p{max-width:62ch}
   <h3 style="margin:22px 0 0;font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mute)">Favourites</h3>
   <div id="svFavs"></div>
   <h3 style="margin:22px 0 0;font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mute)">Carry them with you</h3>
-  <p class="mute small" style="max-width:85ch;margin:8px 0 0">A browser keeps this for one site on one machine, so the copy you run from a file and the copy on the web each have their own. Save every protein’s cues and all your favourites to a file to move them, or to keep them safe.</p>
+  <p class="mute small" style="max-width:85ch;margin:8px 0 0">A browser keeps this for one site on one machine, so the copy you run from a file and the copy on the web each have their own. Save every piece’s cues and all your favourites to a file to move them, or to keep them safe.</p>
   <div id="svFile">
     <button class="btn primary" id="btnSvExport">Save to a file</button>
     <button class="btn" id="btnSvImport">Load from a file</button>
@@ -471,11 +454,11 @@ header p{max-width:62ch}
 </section>
 <section class="panel" id="atlas">
   <div>
-    <h2>Explore fold space</h2>
-    <p class="mute small" style="max-width:80ch">61 hand-picked AlphaFold models (one per fold family, a Human health group and a Seven-helix family around rhodopsin), plus the atlas proteins grouped by lineage. The map places each by how much helix and sheet it has. Helix-rich proteins sit over a steady tonic bass with fast notes, sheet-rich ones move slower over the fifth with dense chords, and disordered proteins lose their chords and drift.</p>
+    <h2>Library</h2>
+    <p class="mute small" style="max-width:80ch"><span data-g="Real groups and clusters of galaxies, and walks that start from one galaxy and move to ever less similar ones. Clusters full of red ellipticals sit to the right; gatherings of spirals sit to the left." data-p="Real planetary systems, and walks that start from one planet and move to ever less similar ones. Resonant chains settle into repeating patterns; the rest keep shifting against themselves.">Real groups and clusters of galaxies, and walks that start from one galaxy and move to ever less similar ones. Clusters full of red ellipticals sit to the right; gatherings of spirals sit to the left.</span></p>
   </div>
   <div id="atlasGrid">
-    <canvas id="scatter" aria-label="Fold map: helix fraction against sheet fraction"></canvas>
+    <canvas id="scatter" aria-label="Map of the library"></canvas>
     <div>
       <div id="favRow"></div>
       <div id="chips"></div>
@@ -483,12 +466,13 @@ header p{max-width:62ch}
     </div>
   </div>
   <div id="own">
-    <strong>Any other protein</strong>
-    <label class="c">UniProt ID <input type="text" id="txtUni" placeholder="e.g. P05067" size="10" autocomplete="off"></label>
-    <a id="lnkUni" href="https://alphafold.ebi.ac.uk/" target="_blank" rel="noopener">Open in AlphaFold DB</a>
-    <label class="btn" for="fileIn">Load a .pdb or .cif file</label>
-    <input type="file" id="fileIn" accept=".pdb,.cif,.ent,.txt" hidden>
-    <span id="ownMsg" class="mute">This page cannot call AlphaFold DB itself. Download the model's PDB file there, then load it here.</span>
+    <strong><span data-g="Any other galaxy" data-p="Any other planet">Any other galaxy</span></strong>
+    <label class="c">Name <input type="text" id="txtUni" size="16" autocomplete="off"></label>
+    <label class="c">Play <select id="selWalk"><option value="place">What surrounds it</option><option value="like">What it is most like</option></select></label>
+    <button class="btn" id="btnUni">Load</button>
+    <label class="btn" for="fileIn">Load a list of names</label>
+    <input type="file" id="fileIn" accept=".txt,.csv" hidden>
+    <span id="ownMsg" class="mute"><span data-g="Any NGC, IC or Messier galaxy with a known distance. A list is a text file with one name per line, played in that order." data-p="Any confirmed planet or its star. A list is a text file with one planet name per line, played in that order.">Any NGC, IC or Messier galaxy with a known distance. A list is a text file with one name per line, played in that order.</span></span>
   </div>
 </section>
 
@@ -507,25 +491,27 @@ header p{max-width:62ch}
 </style>
 <section class="panel" id="cmpSec">
   <div>
-    <h2>Same fold, different sequence</h2>
-    <p class="mute small" style="max-width:85ch">Compare the loaded protein with another by 3D shape. The TM-score runs from 0 to 1 and above 0.5 usually means the same fold. Sequence identity is the share of superposed positions with the same amino acid. A high score with low identity is a shape that evolution kept while rewriting the letters.</p>
+    <h2>Same music, different sky</h2>
+    <p class="mute small" style="max-width:85ch">Set two pieces side by side. The likeness score walks through both and matches each step with a similar one, from 0 for nothing in common to 1 for the same. The strips below show every member of each piece on every measured scale: white for the loaded piece, red for the second.</p>
   </div>
   <div id="cmpBar">
     <label class="f">Compare with<select id="selCmp"></select></label>
     <button class="btn primary" id="btnCmp">Compare</button>
-    <button class="btn" id="btnRank" title="Compares with the 61 hand-picked proteins. For the atlas proteins, the closest shapes are listed here and in Protein space.">Rank the hand-picked set against this one</button>
+    <button class="btn" id="btnRank" title="Compares with every hand-picked piece in this world">Rank the hand-picked set against this one</button>
     <button class="btn" id="btnCmpClear">Clear</button>
     <span style="display:flex;flex-direction:column;gap:3px">
-      <label class="c"><input type="checkbox" id="chkGhostB" checked> Show it superposed in 3D (white)</label>
+      <label class="c"><input type="checkbox" id="chkGhostB" checked> Show it beside this one in 3D</label>
       <label class="c"><input type="checkbox" id="chkDuet" checked> Play it as a second voice</label>
+      <label class="c"><input type="checkbox" id="chkTrue"> True relative size (galaxy regions)</label>
     </span>
   </div>
-  <p id="cmpOut" aria-live="polite">Pick a second protein and press Compare.</p>
+  <p id="cmpOut" aria-live="polite">Pick a second piece and press Compare.</p>
+  <canvas id="cmpStrips" aria-label="Members of both pieces on each measured scale"></canvas>
   <div id="cmpGrid">
-    <canvas id="cmpPlot" aria-label="Structure similarity against sequence identity"></canvas>
-    <div><p class="mute small" id="rankMsg">Rank every protein to fill this map. Click a dot or a row to compare.</p><div id="cmpList"></div></div>
+    <canvas id="cmpPlot" aria-label="Likeness against shared similarity groups"></canvas>
+    <div><p class="mute small" id="rankMsg">Rank every hand-picked piece to fill this map. Click a dot or a row to compare.</p><div id="cmpList"></div></div>
   </div>
-  <p class="mute small" style="max-width:90ch">In the duet, each position of the loaded protein also plays the amino acid the second protein has at the matching place in space, as a bell. Identical residues sound in unison and different ones form an interval, so you hear how far the sequences have drifted on a shared scaffold. Scores are computed in the page with a compact TM-align style method and can run a little below the reference program.</p>
+  <p class="mute small" style="max-width:90ch">In the duet, each step of the loaded piece also plays its counterpart in the second piece, as a bell. Similar members sound close or in unison, and different ones form an interval, so you hear how far apart the two are.</p>
 </section>
 
 <style>
@@ -534,11 +520,12 @@ header p{max-width:62ch}
 #about p{font-size:13.5px;color:var(--mute)}
 </style>
 <section class="panel" id="about">
-  <div><h3>Pitch</h3><p>The 20 amino acids are sorted by the property you pick, then laid on 20 consecutive steps of the scale. With hydrophobicity, buried greasy residues sing high and charged surface residues low.</p></div>
-  <div><h3>Chords from contacts</h3><p>For each residue, the nearest residues within the contact distance (Cβ to Cβ) that are far apart along the chain play their own notes an octave lower. More contacts also means a louder note.</p></div>
-  <div><h3>Rhythm and bass</h3><p>Helix residues are half beats, strand residues full beats, loops three quarters. Each helix holds the root in the bass, each strand holds the fifth. Helix and strand are estimated from Cα geometry.</p></div>
-  <div><h3>Disorder</h3><p>Where AlphaFold's confidence (pLDDT) is under 70, the timing loosens, the pitch drifts and the sound gets more reverb. The drawn coordinates there are not a real shape, only a placeholder for a chain that keeps moving.</p></div>
-  <div><h3>Sources</h3><p>Structures: AlphaFold Protein Structure Database (EMBL-EBI and Google DeepMind), CC BY 4.0. Inspired by the Buehler lab's protein sonification work at MIT (<a href="https://doi.org/10.1021/acsnano.9b02180" target="_blank" rel="noopener">ACS Nano 2019</a>). The mapping here is its own, simpler scheme.</p></div>
+  <div><h3>Pitch</h3><p><span data-g="The galaxies of a piece are ranked by the property you pick and spread over 20 steps of the scale. By size, giants sing low and dwarfs high." data-p="By default the intervals are real. A planet that takes twice as long to orbit sounds an octave lower, and 3:2 is a fifth, moved by octaves to stay in range and to the nearest note of the scale. A planet on a stretched orbit rises as it races past its star, as Kepler proposed in 1619.">The galaxies of a piece are ranked by the property you pick and spread over 20 steps of the scale. By size, giants sing low and dwarfs high.</span></p></div>
+  <div><h3>Order</h3><p><span data-g="Galaxies have no natural order, so the path is a choice: the shortest route the app can find that visits each one, starting from the one in the title. A different path would give a different melody over the same harmony." data-p="Order and rhythm are real. One beat is one orbit of the innermost planet, and every other planet falls where its own year puts it. A planet far slower than the first is also heard at evenly spaced markers along its orbit.">Galaxies have no natural order, so the path is a choice: the shortest route the app can find that visits each one, starting from the one in the title. A different path would give a different melody over the same harmony.</span></p></div>
+  <div><h3>Chords</h3><p><span data-g="For each galaxy, the nearest ones in space that come elsewhere on the path play their own notes an octave lower. More neighbours also means a louder note." data-p="Planets within the line-up window, as seen from the star, play together with the one crossing its marker.">For each galaxy, the nearest ones in space that come elsewhere on the path play their own notes an octave lower. More neighbours also means a louder note.</span></p></div>
+  <div><h3>Likeness</h3><p><span data-g="Two galaxies are compared by type, colour, brightness and size. “80% alike” means that 80% of random pairs in the catalogue differ more than these two do." data-p="Two planets are compared by radius, mass, year length and temperature. “80% alike” means that 80% of random pairs in the catalogue differ more than these two do.">Two galaxies are compared by type, colour, brightness and size. “80% alike” means that 80% of random pairs in the catalogue differ more than these two do.</span></p></div>
+  <div><h3>Distances</h3><p><span data-g="The nearest galaxies have measured distances. The rest are placed by the speed at which they recede (70 km/s per megaparsec), and the stretching this causes inside groups is squeezed out, so depth within a cluster is approximate. The catalogue is far richer in bright and nearby galaxies." data-p="Starting positions come from observed transits or closest approaches where they are published. Small errors in a year add up over time, so treat the alignments as typical, not as today’s sky. Mass is often a minimum or an estimate.">The nearest galaxies have measured distances. The rest are placed by the speed at which they recede (70 km/s per megaparsec), and the stretching this causes inside groups is squeezed out, so depth within a cluster is approximate. The catalogue is far richer in bright and nearby galaxies.</span></p></div>
+  <div><h3>Sources</h3><p>Galaxies: OpenNGC (CC BY-SA 4.0), with distances from the Local Volume Database (Pace 2025) and dust from Schlegel, Finkbeiner and Davis 1998. Planets: the NASA Exoplanet Archive and the Open Exoplanet Catalogue. Photos: Digitized Sky Survey 2 through CDS hips2fits, loaded only when you are online. Built on <a href="https://github.com/michaelsedbon/protein-fold-music" target="_blank" rel="noopener">Protein fold music</a>.</p></div>
 </section>
 
 <style>
@@ -666,6 +653,15 @@ window.showTab=function(id){
 T.forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.t)));showTab("score");})();
 </script>
 <style>
+#world{display:flex}#world .btn+.btn{border-left:0}#world .btn[aria-pressed="true"]{background:#fff!important;color:#000;border-color:#fff}
+#duel{position:absolute;right:var(--gut);top:48px;width:272px;background:rgba(0,0,0,.82);border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:7px;z-index:3}
+#duTop{display:grid;grid-template-columns:1fr 1fr;gap:8px}#duTop figure{margin:0;min-width:0}#duTop .ph{position:relative;width:100%;aspect-ratio:1;background:#000;border:1px solid var(--line)}#duTop canvas,#duTop img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#duTop figcaption i{display:block;font-style:normal;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:4px}#duTop figcaption b{display:block;font-weight:400;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#duPct{font:300 20px/1 var(--mono)}.duRow{display:grid;grid-template-columns:64px 1fr;gap:0 8px;align-items:center;font-size:10px}.duRow span{color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.duRow em{grid-column:2;font-style:normal;line-height:13px}
+.duRow .tr{position:relative;height:8px;border-bottom:1px solid var(--line)}.duRow .tr u{position:absolute;top:4px;height:2px;background:#6a6a6a}.duRow .tr i,.duRow .tr b{position:absolute;top:1px;width:7px;height:7px;margin-left:-3px;border-radius:50%!important}.duRow .tr i{border:1px solid #fff;background:#000}.duRow .tr b{background:var(--accent)}
+#duFoot{display:flex;justify-content:space-between;align-items:center}#duSrc{font-size:9.5px;line-height:1.35}
+#cmpStrips{width:100%;height:230px;border:1px solid var(--line)}#mutTol{display:flex!important;flex-direction:column;gap:4px}
+@media (max-width:760px),(max-height:700px){#duel{width:200px;padding:7px;gap:4px}#duRows,#duSrc{display:none}}
 /* Layout pass: full-screen instrument. 20px gutters, 8px spacing scale, 26px controls.
    --stage-h and --panel-h are set by the script below from the real header/transport/tab heights. */
 :root{--gut:20px;--ctl:26px;--stage-h:calc(100vh - 230px);--panel-h:calc(100vh - 37px)}
@@ -833,10 +829,11 @@ section.panel>p.small{max-width:96ch!important}
 </script>
 </main>
 
-<script src="structures.js"></script>
-<script src="atlas.js"></script>
+<script src="data/galaxies.js"></script>
+<script src="data/planets.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
+<script src="universe.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -848,24 +845,18 @@ const SCALES={
   "Natural minor":[0,2,3,5,7,8,10],"Dorian":[0,2,3,5,7,9,10],"Lydian":[0,2,4,6,7,9,11],
   "Harmonic minor":[0,2,3,5,7,8,11],"Phrygian dominant":[0,1,4,5,7,8,10],"Blues":[0,3,5,6,7,10],
   "Hirajoshi":[0,2,3,7,8],"Whole tone":[0,2,4,6,8,10],"Chromatic":[0,1,2,3,4,5,6,7,8,9,10,11]};
-const ORDERS={
-  "Hydrophobicity (water-loving low)":"RKNDQEHPYWSTGAMCFLVI",
-  "Size (small low)":"GASPVTCLINDQKEMHFRYW",
-  "Abundance (common low)":"LAGVESIKRDTPNQFYMHCW",
-  "Alphabetical":"ACDEFGHIKLMNPQRSTVWY"};
+
 const NOTE=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
-const AA3={A:"Ala",R:"Arg",N:"Asn",D:"Asp",C:"Cys",Q:"Gln",E:"Glu",G:"Gly",H:"His",I:"Ile",L:"Leu",K:"Lys",M:"Met",F:"Phe",P:"Pro",S:"Ser",T:"Thr",W:"Trp",Y:"Tyr",V:"Val",X:"Unk"};
-const CLASSES=["Small and toy","All α","All β","α/β","α+β","Repeats","Membrane","Disordered","Human health","Seven-helix family","Bacteria","Archaea","Plants","Fungi","Insects","Vertebrates","Other animals","Yours"];
-const CLASSCOL=["#8c8c8c","#ffffff","#a6a6a6","#d0d0d0","#bdbdbd","#e6e6e6","#9a9a9a","#ff2a1a","#ffffff","#ffffff","#39a9ff","#ff5d8f","#7bd35a","#c9a26b","#ffc93c","#b592f0","#ff8c42","#ffffff"];
+
 const noteName=m=>NOTE[m%12]+(Math.floor(m/12)-1);
 const pitchHue=k=>`hsl(0,0%,${52+k*2.5}%)`;
 const PLDDT=p=>p>=90?"#ffffff":p>=70?"#b4b4b4":p>=50?"#6e6e6e":"#ff2a1a";
 
 /* ---------- state ---------- */
-let LIB=[], cur=null;
-let S={scale:"Major pentatonic",root:0,order:Object.keys(ORDERS)[0],tempo:132,cut:8,sep:6,voices:3,rhythm:true,bass:true,wander:true,loop:false,color:"ss",spin:true,vol:70,id:"P08100",cls:"Human health"};
+let LIB=[], cur=null; // LIB is the library of the world that is loaded (see universe.js)
+let S={scale:"Major pentatonic",root:0,order:Object.keys(ORDERS)[0],duel:true,photos:true,tempo:132,cut:8,sep:6,voices:3,rhythm:true,bass:true,wander:true,loop:false,color:"real",spin:true,vol:70,id:"g:virgo",cls:"All"};
 let offs=[];
-let aaIdx={}, pitch=[], events=[], startBeat=new Float32Array(1), total=0, partners=[], ncont=[], pMin=40, pMax=80;
+let pitch=[], events=[], startBeat=new Float32Array(1), total=0, partners=[], ncont=[], pMin=40, pMax=80;
 let region=null; // [first residue, last residue] to loop, or null for the whole chain
 const loopBegin=()=>region?startBeat[region[0]]:0, noteEnd=()=>region?startBeat[region[1]+1]:total;
 const loopEnd=()=>{const a=loopBegin(),len=noteEnd()-a; return S.snapBars?a+Math.max(4,Math.ceil((len-1e-6)/4)*4):a+Math.max(0.5,len);};
@@ -875,9 +866,9 @@ function loopUI(){
   const n=cur?cur.n:1,a=region?region[0]:0,b=region?region[1]:n-1,A=$("numLoopA"),B=$("numLoopB");
   A.max=B.max=n; if(document.activeElement!==A) A.value=a+1; if(document.activeElement!==B) B.value=b+1;
   const len=noteEnd()-loopBegin(),per=loopEnd()-loopBegin(),f=v=>(+v.toFixed(2)).toString();
-  $("loopInfo").textContent=(b-a+1)+" residues · "+f(len)+" beats"+(S.snapBars&&per-len>0.01?" + "+f(per-len)+" rest = "+f(per/4)+(per===4?" bar":" bars"):"")+" · "+f(per*spb())+" s"+(S.loop?"":" · tick Loop to repeat");
+  $("loopInfo").textContent=(b-a+1)+" "+(cur&&cur.sys?"crossings":WK==="g"?"galaxies":"planets")+" · "+f(len)+" beats"+(S.snapBars&&per-len>0.01?" + "+f(per-len)+" rest = "+f(per/4)+(per===4?" bar":" bars"):"")+" · "+f(per*spb())+" s"+(S.loop?"":" · tick Loop to repeat");
 }
-function segOf(i){ const k=kind(i); let a=i,b=i; while(a>0&&kind(a-1)===k)a--; while(b<cur.n-1&&kind(b+1)===k)b++; return [a,b]; }
+function segOf(i){ if(cur.segs) return cur.segs.find(g=>i<=g[1])||[0,cur.n-1]; const k=kind(i); let a=i,b=i; while(a>0&&kind(a-1)===k)a--; while(b<cur.n-1&&kind(b+1)===k)b++; return [a,b]; }
 function setRegion(a,b){
   if(a==null){region=null;}else{region=[Math.max(0,Math.min(a,b)),Math.min(cur.n-1,Math.max(a,b))]; S.loop=true; $("chkLoop").checked=true;
     if(pos<loopBegin()||pos>=loopEnd()){pos=loopBegin()+0.001;resync();lastRes=-1;}}
@@ -886,50 +877,13 @@ function setRegion(a,b){
 const kind=i=>cur.plddt[i]<70?"D":cur.ss[i];
 let playing=false, pos=0, t0=0, evPtr=0, lastRes=-1;
 
-/* ---------- structure analysis ---------- */
-function prep(P){
-  const n=P.seq.length; P.n=n;
-  P.CA=Float32Array.from(P.ca,v=>v/10); P.CB=Float32Array.from(P.cb,v=>v/10);
-  P.ss=secondary(P.CA,n);
-  const c=contactsFor(P,8,6);
-  let h=0,e=0,d=0,cs=0;
-  for(let i=0;i<n;i++){if(P.ss[i]==="H")h++;else if(P.ss[i]==="E")e++; if(P.plddt[i]<70)d++; cs+=c.n[i];}
-  P.fh=h/n; P.fe=e/n; P.fd=d/n; P.cpr=cs/n; P.thumb=c;
-  return P;
-}
-function dist(A,i,j){const a=i*3,b=j*3,x=A[a]-A[b],y=A[a+1]-A[b+1],z=A[a+2]-A[b+2];return Math.sqrt(x*x+y*y+z*z);}
-function secondary(CA,n){
-  const ss=new Array(n).fill("C");
-  const hx=i=>i>=0&&i+4<n&&dist(CA,i,i+2)<5.9&&dist(CA,i,i+3)<5.8&&dist(CA,i,i+4)<6.8;
-  for(let i=0;i+4<n;i++) if(hx(i)&&(hx(i+1)||hx(i-1))) for(let k=i;k<=i+4;k++) ss[k]="H";
-  const ok=(a,b)=>a>=0&&b>=0&&a<n&&b<n&&dist(CA,a,b)<5.9;
-  const E=new Uint8Array(n);
-  for(let i=1;i<n-1;i++){
-    if(dist(CA,i-1,i+1)<5.9) continue;
-    for(let j=0;j<n;j++){
-      if(Math.abs(i-j)<3||dist(CA,i,j)>5.6) continue;
-      if((ok(i-1,j+1)&&ok(i+1,j-1))||(ok(i-1,j-1)&&ok(i+1,j+1))||(ok(i-1,j+1)&&dist(CA,i+1,j-1)<6.6)){E[i-1]=E[i]=E[i+1]=1;break;}
-    }
-  }
-  for(let i=0;i<n;i++) if(E[i]&&ss[i]!=="H") ss[i]="E";
-  return ss;
-}
-function contactsFor(P,cut,sep){
-  const n=P.n,B=P.CB,list=new Array(n),cnt=new Uint16Array(n);
-  for(let i=0;i<n;i++){
-    const l=[];
-    for(let j=0;j<n;j++){ if(Math.abs(i-j)<sep) continue; const d=dist(B,i,j); if(d<cut) l.push([d,j]); }
-    l.sort((a,b)=>a[0]-b[0]); list[i]=l.map(x=>x[1]); cnt[i]=l.length;
-  }
-  return {list,n:cnt};
-}
+
 function rng32(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
 
 /* ---------- composing ---------- */
 function buildPitch(){
-  const ord=ORDERS[S.order], iv=SCALES[S.scale], L=iv.length;
-  aaIdx={}; [...ord].forEach((a,k)=>aaIdx[a]=k); aaIdx.X=10;
+  const iv=SCALES[S.scale], L=iv.length;
   const base=(L<=6?36:48)+S.root;
   pitch=[]; for(let k=0;k<20;k++) pitch.push(base+12*Math.floor(k/L)+iv[k%L]);
 }
@@ -943,17 +897,18 @@ function compose(){
   for(let i=0;i<n;i++){
     const dis=P.plddt[i]<70, s=P.ss[i];
     let d=0.5;
-    if(S.rhythm) d=dis?[0.5,0.75,1,1.5][Math.floor(r()*4)]:s==="H"?0.5:s==="E"?1:0.75;
+    if(P.beats) d=S.rhythm?P.beats[i]:0.5; // planets: the real gaps between crossings
+    else if(S.rhythm) d=dis?[0.5,0.75,1,1.5][Math.floor(r()*4)]:s==="H"?0.5:s==="E"?1:0.75;
     const off=(dis&&S.wander&&i>0)?(r()-0.5)*0.3:0;
     startBeat[i]=b; offs[i]=b+off;
-    const p=pitch[aaIdx[P.seq[i]]??10];
+    const p=pitch[stepOf(P,i)], nd=P.nd&&S.rhythm?P.nd[i]:d;
     const v=(0.45+0.55*Math.min(1,ncont[i]/8))*(0.55+0.45*P.plddt[i]/100);
-    events.push({b:b+off,d:d*0.95,p,v,tr:0,i,dis:dis&&S.wander});
+    events.push({b:b+off,d:nd*0.95,p,v,tr:0,i,dis:dis&&S.wander});
     for(const j of partners[i]){
-      let q=pitch[aaIdx[P.seq[j]]??10]; if(q-12>=43) q-=12;
-      events.push({b:b+off,d:d,p:q,v:v*0.55,tr:1,i,j});
+      let q=pitch[stepOf(P,j)]; if(q-12>=43) q-=12;
+      events.push({b:b+off,d:nd,p:q,v:v*0.55,tr:1,i,j});
     }
-    if(cmp&&S.duet!==false&&cmp.res.a2b[i]>=0){const j=cmp.res.a2b[i];events.push({b:b+off,d:d*0.9,p:pitch[aaIdx[cmp.B.seq[j]]??10],v:0.5,tr:3,i,j});}
+    if(cmp&&S.duet!==false&&cmp.res.a2b[i]>=0){const j=cmp.res.a2b[i];events.push({b:b+off,d:nd*0.9,p:pitch[duetStep(cmp.B,j)],v:0.5,tr:3,i,j});}
     b+=d;
   }
   startBeat[n]=b; total=b;
@@ -961,20 +916,22 @@ function compose(){
     const iv=SCALES[S.scale]; let fifth=iv.reduce((a,x)=>Math.abs(x-7)<Math.abs(a-7)?x:a,0);
     const root=36+S.root;
     let i=0;
+    if(P.segs){ // planets: the outermost one holds the ground, moving between home note and fifth
+      P.segs.forEach(([a,b],q)=>events.push({b:startBeat[a],d:Math.max(0.5,startBeat[b+1]-startBeat[a])*0.97,p:root+(q%2?fifth:0),v:0.5,tr:2,i:a})); i=n; }
     while(i<n){
       const s=P.ss[i]; let j=i; while(j+1<n&&P.ss[j+1]===s) j++;
       if(s!=="C"&&j-i>=2&&P.plddt[i]>=70) events.push({b:startBeat[i],d:(startBeat[j+1]-startBeat[i])*0.97,p:root+(s==="E"?fifth:0),v:0.5,tr:2,i});
       i=j+1;
     }
   }
-  if(S.mix.drums!=="off"){ // percussion from the same structure, one step per residue
-    let mean=0; for(let i=0;i<n;i++) mean+=ncont[i]; mean/=n; const dens=S.mix.density, HYD="ILVFMW", CHG="KRDE";
-    const far=i=>partners[i].length&&Math.abs(partners[i][0]-i)>=40;
+  if(S.mix.drums!=="off"){ // percussion from the same structure, one step per note
+    let mean=0; for(let i=0;i<n;i++) mean+=ncont[i]; mean/=n; const dens=S.mix.density, FAR=Math.min(40,Math.round(n*0.3));
+    const far=i=>partners[i].length&&Math.abs(partners[i][0]-i)>=FAR;
     for(let i=0;i<n;i++){
-      const aa=P.seq[i], dis=P.plddt[i]<70, h=((i*2654435761)>>>0)%1000/1000, tb=offs[i];
-      let kick,snare,clap=false,open=aa==="G"||aa==="P";
-      if(S.mix.drums==="fold"){ kick=ncont[i]>=mean&&ncont[i]>=(i?ncont[i-1]:0)&&ncont[i]>(i<n-1?ncont[i+1]:0); snare=i>0&&P.ss[i]!==P.ss[i-1]&&P.ss[i]!=="C"; clap=far(i)&&!(i&&far(i-1)); }
-      else { kick=HYD.includes(aa); snare=CHG.includes(aa); }
+      const dis=P.plddt[i]<70, h=((i*2654435761)>>>0)%1000/1000, tb=offs[i];
+      let kick,snare,clap=false,open=P.open[i];
+      if(S.mix.drums==="fold"){ kick=ncont[i]>=mean&&ncont[i]>=(i?ncont[i-1]:0)&&ncont[i]>(i<n-1?ncont[i+1]:0); snare=P.onset?P.onset[i]:i>0&&P.ss[i]!==P.ss[i-1]&&P.ss[i]!=="C"; if(P.sys) kick=P.ev[i].p===0&&P.ev[i].g===0&&!P.onset[i]; clap=P.sys?partners[i].length>1:far(i)&&!(i&&far(i-1)); }
+      else { kick=P.hot[i]; snare=P.cool[i]; }
       if(dis){ kick=snare=clap=false; }
       const push=(p,v)=>events.push({b:tb,d:0.12,p,v,tr:4,i});
       if(kick&&h<dens*1.6) push(36,0.9);
@@ -1191,7 +1148,7 @@ function fillPorts(){
   for(const o of midiAccess.outputs.values()) sel.add(new Option(o.name||o.id,o.id));
   sel.disabled=false; sel.value=[...sel.options].some(o=>o.value===keep)?keep:""; midiOut=midiAccess.outputs.get(sel.value)||null;
   const si=$("selMidiIn"), ki=si.value; si.textContent=""; si.add(new Option("Off","")); for(const o of midiAccess.inputs.values()) si.add(new Option(o.name||o.id,o.id)); si.disabled=false; si.value=[...si.options].some(o=>o.value===ki)?ki:"";
-  $("midiMsg").textContent=midiAccess.outputs.size?"Melody on channel 1, chords 2, bass 3, second protein 4, drums 10.":"No MIDI ports found. Create one (IAC, loopMIDI or a network session) and it will appear here.";
+  $("midiMsg").textContent=midiAccess.outputs.size?"Melody on channel 1, chords 2, bass 3, second piece 4, drums 10.":"No MIDI ports found. Create one (IAC, loopMIDI or a network session) and it will appear here.";
 }
 function voice(midi,t,dur,vel,tr,dis){
   const T=S.mix.t[tr]||S.mix.t[0];
@@ -1280,11 +1237,7 @@ function init3d(){
 let planeMesh,ghost,lastTouch=-1; const XV=new THREE.Vector3();
 const sw={active:false,auto:false,n:new THREE.Vector3(1,0,0),lo:0,hi:1,d:0,depth:null,clip:new THREE.Plane()};
 const ray=new THREE.Raycaster(), mouse=new THREE.Vector2();
-function pick(e){
-  if(!tube) return -1; const r=renderer.domElement.getBoundingClientRect();
-  mouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)); ray.setFromCamera(mouse,camera);
-  const h=ray.intersectObject(tube,false)[0]; return h?resOfVert[Math.floor(h.face.a/RAD)]:-1;
-}
+
 function beginSweep(){ // freeze a plane whose normal points to the right of the current view
   pause(); const P=cur; camera.updateMatrixWorld(); sw.n.setFromMatrixColumn(camera.matrixWorld,0).normalize();
   sw.depth=new Float32Array(P.n); let lo=1e9,hi=-1e9,R=1;
@@ -1304,67 +1257,14 @@ function movePlane(d,silent){
   const hit=[]; for(let i=0;i<P.n;i++) if(sw.depth[i]>a&&sw.depth[i]<=b) hit.push(i);
   hit.sort((x,y)=>sw.depth[x]-sw.depth[y]); if(hit.length>9) hit.length=9;
   hit.forEach((i,k)=>{ const v=(0.45+0.55*Math.min(1,ncont[i]/8))*(0.55+0.45*P.plddt[i]/100);
-    if(ctx) voice(pitch[aaIdx[P.seq[i]]??10],ctx.currentTime+0.01+k*0.035,0.4,v,0,P.plddt[i]<70&&S.wander); });
+    if(ctx) voice(pitch[stepOf(P,i)],ctx.currentTime+0.01+k*0.035,0.4,v,0,P.plddt[i]<70&&S.wander); });
   if(hit.length){ const keep=hit[hit.length-1]; onResidue(keep); for(const i of hit) heat[i]=1; }
   tubeDirty=true;
 }
 function size3d(){const b=$("view3d"),w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-function build3d(){
-  const P=cur,n=P.n;
-  if(sw.active) endSweep();
-  if(tube){scene.remove(tube);scene.remove(ghost);tube.geometry.dispose();}
-  let cx=0,cy=0,cz=0; for(let i=0;i<n;i++){cx+=P.CA[i*3];cy+=P.CA[i*3+1];cz+=P.CA[i*3+2];} cx/=n;cy/=n;cz/=n; P.cen=[cx,cy,cz];
-  P.pts=[]; let rmax=1;
-  for(let i=0;i<n;i++){const v=new THREE.Vector3(P.CA[i*3]-cx,P.CA[i*3+1]-cy,P.CA[i*3+2]-cz);P.pts.push(v);rmax=Math.max(rmax,v.length());}
-  const curve=new THREE.CatmullRomCurve3(P.pts,false,"centripetal");
-  const Sn=(n-1)*SUB+1, pos=new Float32Array(Sn*RAD*3), nor=new Float32Array(Sn*RAD*3); tubeCol=new Float32Array(Sn*RAD*3); resOfVert=new Uint16Array(Sn);
-  const idx=[], T=new THREE.Vector3(), N=new THREE.Vector3(1,0,0), B=new THREE.Vector3(), p=new THREE.Vector3(), q=new THREE.Vector3(), a=new THREE.Vector3(), b=new THREE.Vector3();
-  const wOf=i=>P.ss[i]==="H"?1.6:P.ss[i]==="E"?1.5:0.34, tOf=i=>P.ss[i]==="H"?0.3:P.ss[i]==="E"?0.26:0.34;
-  const Wr=[]; for(let i=0;i<n;i++){const v=new THREE.Vector3(); if(i>0&&i<n-1){a.subVectors(P.pts[i],P.pts[i-1]);b.subVectors(P.pts[i+1],P.pts[i]);v.crossVectors(a,b);} Wr.push(v);}
-  if(n>2){Wr[0].copy(Wr[1]);Wr[n-1].copy(Wr[n-2]);}
-  for(let i=0;i<n;i++){ if(Wr[i].lengthSq()<1e-8) Wr[i].set(0,1,0); Wr[i].normalize(); if(i&&Wr[i].dot(Wr[i-1])<0) Wr[i].negate(); }
-  for(let k=0;k<2;k++){ const o=Wr.map(v=>v.clone()); for(let i=1;i<n-1;i++) Wr[i].copy(o[i]).multiplyScalar(2).add(o[i-1]).add(o[i+1]).normalize(); }
-  const W=new THREE.Vector3();
-  for(let s=0;s<Sn;s++){
-    const u=s/(Sn-1); curve.getPoint(u,p); curve.getPoint(Math.min(1,u+0.5/(Sn-1)),a); curve.getPoint(Math.max(0,u-0.5/(Sn-1)),b);
-    T.subVectors(a,b).normalize();
-    const fi=s/SUB,i0=Math.min(n-1,Math.floor(fi)),i1=Math.min(n-1,i0+1),fr=fi-i0;
-    W.copy(Wr[i0]).lerp(Wr[i1],fr); N.copy(W).addScaledVector(T,-W.dot(T)); if(N.lengthSq()<1e-6) N.set(T.y,-T.x,0.01); N.normalize(); B.crossVectors(T,N);
-    const arrow=P.ss[i0]==="E"&&P.ss[i1]==="E"&&(i1===n-1||P.ss[i1+1]!=="E");
-    const wd=arrow?2.5*(1-fr)+0.3*fr:wOf(i0)*(1-fr)+wOf(i1)*fr, th=tOf(i0)*(1-fr)+tOf(i1)*fr;
-    resOfVert[s]=Math.min(n-1,Math.round(fi));
-    for(let k=0;k<RAD;k++){
-      const ang=k/RAD*Math.PI*2, c=Math.cos(ang), sn=Math.sin(ang), o=(s*RAD+k)*3;
-      q.set(0,0,0).addScaledVector(N,c*wd).addScaledVector(B,sn*th); a.set(0,0,0).addScaledVector(N,c/wd).addScaledVector(B,sn/th).normalize();
-      nor[o]=a.x;nor[o+1]=a.y;nor[o+2]=a.z; pos[o]=p.x+q.x;pos[o+1]=p.y+q.y;pos[o+2]=p.z+q.z;
-      if(s<Sn-1){const k2=(k+1)%RAD,A=s*RAD+k,Bq=s*RAD+k2,C=(s+1)*RAD+k,D=(s+1)*RAD+k2; idx.push(A,C,Bq,Bq,C,D);}
-    }
-  }
-  const geo=new THREE.BufferGeometry();
-  geo.setAttribute("position",new THREE.BufferAttribute(pos,3)); geo.setAttribute("normal",new THREE.BufferAttribute(nor,3));
-  geo.setAttribute("color",new THREE.BufferAttribute(tubeCol,3)); geo.setIndex(idx);
-  tube=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})); scene.add(tube);
-  ghost=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x666666,transparent:true,opacity:0.13,depthWrite:false})); ghost.visible=false; scene.add(ghost);
-  heat=new Float32Array(n); baseCol=new Float32Array(n*3);
-  const dist=rmax*2.55; camera.position.set(0,0,dist); controls.target.set(0,0,0); controls.minDistance=rmax*0.5; controls.maxDistance=dist*2.5; controls.update();
-  const sc=Math.max(1,rmax/22); curBall.scale.setScalar(sc); glow.scale.set(14*sc,14*sc,1); pBalls.forEach(m=>m.scale.setScalar(sc));
-  recolorBase();
-}
+
 const _c=new THREE.Color();
-function recolorBase(){
-  if(!cur||!baseCol) return; const P=cur;
-  const ssc={H:css("--helix"),E:css("--strand"),C:css("--coil")};
-  for(let i=0;i<P.n;i++){
-    const col=(P.mutSet&&P.mutSet.has(i))?css("--mut"):S.color==="ss"?(P.plddt[i]<70?css("--dis"):ssc[P.ss[i]]):S.color==="plddt"?PLDDT(P.plddt[i]):pitchHue(aaIdx[P.seq[i]]??10);
-    _c.set(col); baseCol[i*3]=_c.r;baseCol[i*3+1]=_c.g;baseCol[i*3+2]=_c.b;
-  }
-  const L=$("legend3d"); L.textContent="";
-  const items=S.color==="ss"?[["Helix",css("--helix")],["Strand",css("--strand")],["Loop",css("--coil")],["Flexible or disordered (pLDDT under 70)",css("--dis")]]:
-    S.color==="plddt"?[["Very high",PLDDT(95)],["Confident",PLDDT(80)],["Low",PLDDT(60)],["Very low: likely disordered",PLDDT(10)]]:[["Low note",pitchHue(0)],["Middle",pitchHue(10)],["High note",pitchHue(19)]];
-  if(P.mutSet&&P.mutSet.size) items.push(["Changed by you in Evolve",css("--mut")]);
-  for(const [t,c] of items){const s=document.createElement("span"),d=document.createElement("i");d.style.background=c;s.append(d,t);L.append(s);}
-  paintTube(true);
-}
+
 let tubeDirty=true;
 function paintTube(force){
   if(!tube) return;
@@ -1378,36 +1278,19 @@ function paintTube(force){
   }
   tube.geometry.attributes.color.needsUpdate=true; tubeDirty=hot||playing;
 }
-function mark3d(i){
-  const P=cur,p=P.pts[i]; curBall.position.copy(p); glow.position.copy(p);
-  _c.set(pitchHue(aaIdx[P.seq[i]]??10)); curBall.material.color.copy(_c); glow.material.color.copy(_c);
-  const arr=lines.geometry.attributes.position.array, ps=partners[i]||[];
-  pBalls.forEach((m,k)=>{ if(k<ps.length){const q=P.pts[ps[k]];m.visible=true;m.position.copy(q);m.material.color.set(pitchHue(aaIdx[P.seq[ps[k]]]??10));arr.set([p.x,p.y,p.z,q.x,q.y,q.z],k*6);}else m.visible=false; });
-  lines.geometry.setDrawRange(0,ps.length*2); lines.geometry.attributes.position.needsUpdate=true;
-}
+
 
 /* ---------- 2D canvases ---------- */
 function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}const g=cv.getContext("2d");g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height];}
 let cmapImg=null;
-function buildCmap(){
-  const P=cur,n=P.n,im=document.createElement("canvas"); im.width=im.height=n;
-  const g=im.getContext("2d"),d=g.createImageData(n,n),B=P.CB,hx=v=>{const c=new THREE.Color(css(v).trim());return [c.r*255,c.g*255,c.b*255];},CH=hx("--helix"),CE=hx("--strand"),CW=[255,255,255];
-  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
-    const o=(i*n+j)*4,ds=dist(B,i,j); let v=ds<S.cut?1:Math.max(0,1-(ds-S.cut)/14)*0.35;
-    const used=ds<S.cut&&Math.abs(i-j)>=S.sep;
-    if(used){const c=P.ss[i]==="H"&&P.ss[j]==="H"?CH:P.ss[i]==="E"&&P.ss[j]==="E"?CE:CW;d.data[o]=c[0];d.data[o+1]=c[1];d.data[o+2]=c[2];}
-    else{d.data[o]=d.data[o+1]=d.data[o+2]=70+v*90;}
-    d.data[o+3]=Math.round(255*(used?1:v*0.9));
-  }
-  g.putImageData(d,0,0); cmapImg=im;
-}
+
 function drawCmap(){
   const [g,w,h]=fit($("cmap")); g.clearRect(0,0,w,h); if(!cmapImg) return;
   g.imageSmoothingEnabled=cur.n>w; g.drawImage(cmapImg,0,0,w,h);
   if(sw.active){const s=w/cur.n; g.fillStyle="#fff"; for(let i=0;i<cur.n;i++) if(heat[i]>0.25){g.globalAlpha=heat[i]*0.8;g.fillRect(i*s,0,Math.max(1.5,s),h);g.fillRect(0,i*s,w,Math.max(1.5,s));} g.globalAlpha=1; return;}
   const i=resAt(pos),s=w/cur.n,x=(i+0.5)*s;
   g.strokeStyle="rgba(255,255,255,.55)"; g.lineWidth=1; g.beginPath(); g.moveTo(x,0);g.lineTo(x,h);g.moveTo(0,x);g.lineTo(w,x);g.stroke();
-  for(const j of partners[i]||[]){const y=(j+0.5)*s;g.fillStyle=pitchHue(aaIdx[cur.seq[j]]??10);g.beginPath();g.arc(x,y,4.5,0,7);g.arc(y,x,4.5,0,7);g.fill();g.strokeStyle="#fff";g.stroke();}
+  for(const j of partners[i]||[]){const y=(j+0.5)*s;g.fillStyle=pitchHue(stepOf(cur,j));g.beginPath();g.arc(x,y,4.5,0,7);g.arc(y,x,4.5,0,7);g.fill();g.strokeStyle="#fff";g.stroke();}
   g.fillStyle=css("--mute"); g.font="11px "+css("--mono"); g.fillText("1",4,12); g.fillText(String(cur.n),w-8-String(cur.n).length*6,h-5);
 }
 let viewStart=0; const PXB=26;
@@ -1437,7 +1320,7 @@ function drawRoll(){
   for(let i=i0;i<=i1;i++){const x=X(startBeat[i]),ww=(startBeat[i+1]-startBeat[i])*PXB;
     g.fillStyle=P.plddt[i]<70?css("--dis"):ssc[P.ss[i]]; g.globalAlpha=0.85; g.fillRect(x+0.5,base+5,ww-1,P.ss[i]==="C"?3:7); g.globalAlpha=1;
     if(cmp&&cmp.res.a2b[i]>=0){const j=cmp.res.a2b[i];g.fillStyle=cmp.B.plddt[j]<70?css("--dis"):ssc[cmp.B.ss[j]];g.globalAlpha=0.85;g.fillRect(x+0.5,base+15,ww-1,cmp.B.ss[j]==="C"?3:6);g.globalAlpha=1;}
-    if(ww>9){g.fillStyle=(P.mutSet&&P.mutSet.has(i))?css("--mut"):css("--mute");g.fillText(P.seq[i],x+ww/2-3,h-8);} if((i+1)%10===0){g.fillStyle=css("--ink");g.fillText(String(i+1),x,h-0.5);}
+    if(ww>9){g.fillStyle=(P.mutSet&&P.mutSet.has(i))?css("--mut"):css("--mute");const t=P.sys?P.items[i].n:P.items[i].n.replace(/^(NGC|IC) ?/,"");if(ww>g.measureText(t).width+2)g.fillText(t,x+2,h-8);} if((i+1)%10===0){g.fillStyle=css("--ink");g.fillText(String(i+1),x,h-0.5);}
   }
   const cr=resAt(pos);
   for(const e of events){
@@ -1446,8 +1329,8 @@ function drawRoll(){
     if(e.tr===4){const row=DRUMS.findIndex(d=>d[0]===e.p);g.fillStyle=row===0?css("--accent"):row<3?"#fff":css("--mute");g.globalAlpha=act?1:0.45+0.5*e.v;g.fillRect(x,bot+4+row*4.4,Math.max(3,Math.min(8,ww)),3.4);g.globalAlpha=1;}
     else if(e.tr===3){g.fillStyle="#fff";g.globalAlpha=act?1:0.7;g.fillRect(x+1,y+hh/2-1.5,Math.max(2,ww-2),3);g.globalAlpha=1;}
     else if(e.tr===2){g.fillStyle=act?"#9a9a9a":"#5a5a5a";g.fillRect(x,y,ww,hh);}
-    else if(e.tr===0){g.fillStyle=pitchHue(aaIdx[P.seq[e.i]]??10);g.globalAlpha=act?1:0.35+0.6*e.v;g.fillRect(x,y,ww,hh);g.globalAlpha=1;if(act){g.strokeStyle="#fff";g.lineWidth=1.5;g.strokeRect(x-0.5,y-0.5,ww+1,hh+1);}}
-    else{g.strokeStyle=pitchHue(aaIdx[P.seq[e.j]]??10);g.lineWidth=act?2:1.2;g.globalAlpha=act?1:0.75;g.strokeRect(x+0.6,y+0.6,ww-1.2,hh-1.2);if(act){g.fillStyle=g.strokeStyle;g.globalAlpha=0.45;g.fillRect(x,y,ww,hh);}g.globalAlpha=1;}
+    else if(e.tr===0){g.fillStyle=pitchHue(stepOf(P,e.i));g.globalAlpha=act?1:0.35+0.6*e.v;g.fillRect(x,y,ww,hh);g.globalAlpha=1;if(act){g.strokeStyle="#fff";g.lineWidth=1.5;g.strokeRect(x-0.5,y-0.5,ww+1,hh+1);}}
+    else{g.strokeStyle=pitchHue(stepOf(P,e.j));g.lineWidth=act?2:1.2;g.globalAlpha=act?1:0.75;g.strokeRect(x+0.6,y+0.6,ww-1.2,hh-1.2);if(act){g.fillStyle=g.strokeStyle;g.globalAlpha=0.45;g.fillRect(x,y,ww,hh);}g.globalAlpha=1;}
   }
   if(region){const a=X(loopBegin()),b=X(noteEnd()),c=X(loopEnd()); g.fillStyle="rgba(0,0,0,.66)"; if(a>0) g.fillRect(0,0,a,h); if(b<w) g.fillRect(Math.max(0,b),0,w,h); g.fillStyle=css("--accent"); g.globalAlpha=0.7; g.fillRect(a-1,0,1.5,h); g.fillRect(c,0,1.5,h); g.globalAlpha=1;}
   if(!sw.active){g.fillStyle=css("--accent"); g.fillRect(X(pos)-1,0,2,h);}
@@ -1456,460 +1339,41 @@ function drawAll(){ if(!cur) return; drawCmap(); drawOver(); drawRoll(); }
 
 /* ---------- keyboard, readout, stats ---------- */
 let keyEls={};
-function buildKeys(){
-  const K=$("keys"); K.textContent=""; keyEls={};
-  [...ORDERS[S.order]].forEach((a,k)=>{
-    const b=document.createElement("button"); b.className="key"; b.style.setProperty("--kc",pitchHue(k)); b.style.borderBottomColor=pitchHue(k);
-    const l=document.createElement("b"); l.textContent=a; const s1=document.createElement("span"); s1.textContent=AA3[a]; const s2=document.createElement("span"); s2.textContent=noteName(pitch[k]);
-    b.append(l,s1,s2); b.title=AA3[a]+" plays "+noteName(pitch[k]);
-    b.addEventListener("click",()=>{audio();ctx.resume();voice(pitch[k],ctx.currentTime+0.01,0.5,0.8,0,false);});
-    K.append(b); keyEls[a]=b;
-  });
-}
-function onResidue(i){
-  const P=cur; for(const a in keyEls) keyEls[a].className="key";
-  if(typeof mutTol==="function"&&mut.P0&&!$("mutSec").classList.contains("tabhide")) try{ mutTol(i); }catch(e){}
-  for(const j of partners[i]||[]) keyEls[P.seq[j]]?.classList.add("co");
-  keyEls[P.seq[i]]?.classList.add("on");
-  const p=pitch[aaIdx[P.seq[i]]??10], ssn=P.plddt[i]<70?"disordered":{H:"helix",E:"strand",C:"loop"}[P.ss[i]];
-  $("rdRes").textContent=AA3[P.seq[i]]+" "+(i+1)+"  ·  "+noteName(p);
-  $("rdRes").style.color=pitchHue(aaIdx[P.seq[i]]??10);
-  const ps=partners[i]||[];
-  $("rdSub").textContent=ssn+" · pLDDT "+P.plddt[i]+(ps.length?" · touches "+ps.map(j=>AA3[P.seq[j]]+(j+1)).join(", "):" · no long-range contacts");
-  if(heat){heat[i]=1; for(const j of ps) heat[j]=Math.max(heat[j],0.7); tubeDirty=true;}
-  mark3d(i);
-}
-function showStats(){
-  const P=cur,St=$("stats"); St.textContent="";
-  const chord=partners.filter(p=>p.length).length/P.n;
-  for(const [v,l] of [[P.n,"residues"],[Math.round(P.fh*100)+"%","helix"],[Math.round(P.fe*100)+"%","strand"],[Math.round(P.fd*100)+"%","flexible or disordered"],[Math.round(chord*100)+"%","notes with a chord"],[P.cpr.toFixed(1),"contacts per residue"],[Math.round(total*spb())+" s","length"],[(P.plddt.reduce((a,b)=>a+b,0)/P.n).toFixed(0),"mean pLDDT"]]){
-    const d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");b.textContent=v;s.textContent=l;d.append(b,s);St.append(d);}
-}
 
-/* ---------- atlas ---------- */
-function buildAtlas(){
-  const C=$("chips"); C.textContent="";
-  for(const c of ["All",...CLASSES.filter(c=>LIB.some(p=>inCls(p,c))||(AT&&AT.lineages.includes(c)))]){
-    const b=document.createElement("button"); b.className="chip"; b.setAttribute("aria-pressed",String(S.cls===c));
-    if(c==="All") b.title="The 61 hand-picked proteins"; if(c==="All"){b.append("Hand-picked");} else {const d=document.createElement("i");d.style.background=CLASSCOL[CLASSES.indexOf(c)];b.append(d);b.append(c);}
-    b.addEventListener("click",()=>{ S.cls=c; const go=()=>{buildAtlas();drawScatter();fillCmp();}; if(AT&&AT.lineages.includes(c)&&c!=="Curated set"){ buildAtlas(); ensureLineage(c,go); } else go(); }); C.append(b);
-  }
-  const G=$("cards"); G.textContent="";
-  for(const P of LIB){
-    if(!inCls(P,S.cls)) continue;
-    const b=document.createElement("button"); b.className="card"; b.setAttribute("aria-current",String(cur&&P.id===cur.id)); b.title=P.note||"";
-    const cv=document.createElement("canvas"); cv.width=cv.height=88; thumb(cv,P);
-    const t=document.createElement("div"),n=document.createElement("b"),s=document.createElement("span"); n.textContent=P.name; s.textContent=P.n+" aa · "+P.cls;
-    t.append(n,s); b.append(cv,t); if(cur&&P.id===cur.id) b.dataset.now="1"; b.addEventListener("click",()=>load(P.id,true)); G.append(b);
-  }
-}
-function atlasFocus(){ // make sure the loaded protein's card is the one you see
-  if(!cur) return;
-  const here=LIB.find(P=>P.id===cur.id)||(cur.base&&LIB.find(P=>P.id===cur.base.id));
-  if(here&&!inCls(here,S.cls)){ S.cls=inCls(here,"All")?"All":(here.cls||"All"); buildAtlas(); drawScatter(); }
-  const b=$("cards").querySelector('[data-now="1"]');
-  if(b) b.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
-}
-function thumb(cv,P){
-  const g=cv.getContext("2d"),n=P.n,s=88/n; g.fillStyle=CLASSCOL[CLASSES.indexOf(P.cls)]||"#fff"; g.globalAlpha=0.9;
-  const r=Math.max(1,s);
-  for(let i=0;i<n;i++) for(const j of P.thumb.list[i]) g.fillRect(i*s,j*s,r,r);
-  g.globalAlpha=0.5; for(let i=0;i<n;i++) g.fillRect(i*s,i*s,r,r);
-}
-const inCls=(P,c)=>c==="All"?P.atlasK==null:P.cls===c||(P.also||[]).includes(c);
-let scPts=[], scHover=null;
-function drawScatter(){
-  const [g,w,h]=fit($("scatter")); g.clearRect(0,0,w,h);
-  const L=44,B=34,R=30,T=26, X=v=>L+v*(w-L-R), Y=v=>h-B-v/0.7*(h-B-T);
-  g.font="11px "+css("--mono"); g.fillStyle=css("--mute"); g.strokeStyle=css("--line"); g.lineWidth=1;
-  for(let v=0;v<=1.001;v+=0.25){g.beginPath();g.moveTo(X(v),T);g.lineTo(X(v),h-B);g.stroke();g.fillText(Math.round(v*100)+"%",X(v)-10,h-B+14);}
-  for(let v=0;v<=0.7001;v+=0.175){g.beginPath();g.moveTo(L,Y(v));g.lineTo(w-R,Y(v));g.stroke();g.fillText(Math.round(v*100)+"%",6,Y(v)+4);}
-  g.fillText("helix →",w-R-52,h-5); g.fillText("↑ sheet",6,14);
-  scPts=[];
-  for(const P of LIB){
-    const x=X(P.fh),y=Y(Math.min(0.7,P.fe)),r=4+Math.sqrt(P.n)/3.2, on=inCls(P,S.cls), sel=cur&&cur.id===P.id;
-    g.globalAlpha=on?0.9:0.18; g.fillStyle=CLASSCOL[CLASSES.indexOf(P.cls)]||"#fff"; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
-    if(P.fd>0.3){g.setLineDash([3,3]);g.strokeStyle=css("--dis");g.lineWidth=1.5;g.beginPath();g.arc(x,y,r+3.5,0,7);g.stroke();g.setLineDash([]);}
-    if(sel){g.globalAlpha=1;g.strokeStyle="#fff";g.lineWidth=2;g.beginPath();g.arc(x,y,r+1.5,0,7);g.stroke();}
-    g.globalAlpha=1; scPts.push({P,x,y,r});
-  }
-  const lab=scHover||(cur&&scPts.find(q=>q.P.id===cur.id));
-  if(lab){const t=lab.P.name; g.font="600 12px "+css("--body"); const tw=g.measureText(t).width; let tx=Math.min(w-tw-10,Math.max(L,lab.x-tw/2)), ty=lab.y-lab.r-9; if(ty<16) ty=lab.y+lab.r+16;
-    g.fillStyle="rgba(0,0,0,.88)"; g.fillRect(tx-4,ty-12,tw+8,16); g.fillStyle=css("--ink"); g.fillText(t,tx,ty);}
-  g.font="11px "+css("--mono"); g.fillStyle=css("--mute"); g.fillText("size: chain length · dashed ring: over 30% flexible",L+24,14);
-}
-function scPick(ev){const r=$("scatter").getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=18;for(const q of scPts){const d=Math.hypot(q.x-x,q.y-y)-q.r;if(d<bd){bd=d;best=q;}}return best;}
 
-/* ---------- structural alignment (a compact TM-align style method) ---------- */
-function topEig4(N){
-  let f=0; for(let k=0;k<16;k++) f+=N[k]*N[k]; const c=Math.sqrt(f); if(!(c>0)) return [1,0,0,0];
-  let M=Float64Array.from(N); M[0]+=c;M[5]+=c;M[10]+=c;M[15]+=c;
-  for(let it=0;it<16;it++){
-    const T=new Float64Array(16); let mx=0;
-    for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=M[i*4+k]*M[k*4+j];T[i*4+j]=s;if(Math.abs(s)>mx)mx=Math.abs(s);}
-    if(!(mx>0)) break; for(let k=0;k<16;k++)T[k]/=mx; M=T;
-  }
-  let bj=0,bn=-1; for(let j=0;j<4;j++){const s=M[j]*M[j]+M[4+j]*M[4+j]+M[8+j]*M[8+j]+M[12+j]*M[12+j];if(s>bn){bn=s;bj=j;}}
-  const l=Math.sqrt(bn)||1; return [M[bj]/l,M[4+bj]/l,M[8+bj]/l,M[12+bj]/l];
-}
-function kabsch(X,Y,pr,np){ // rotation R and shift t that move Y onto X over the listed pairs
-  let cx0=0,cx1=0,cx2=0,cy0=0,cy1=0,cy2=0;
-  for(let k=0;k<np;k++){const a=pr[2*k]*3,b=pr[2*k+1]*3;cx0+=X[a];cx1+=X[a+1];cx2+=X[a+2];cy0+=Y[b];cy1+=Y[b+1];cy2+=Y[b+2];}
-  cx0/=np;cx1/=np;cx2/=np;cy0/=np;cy1/=np;cy2/=np;
-  let Sxx=0,Sxy=0,Sxz=0,Syx=0,Syy=0,Syz=0,Szx=0,Szy=0,Szz=0;
-  for(let k=0;k<np;k++){const a=pr[2*k]*3,b=pr[2*k+1]*3,x0=X[a]-cx0,x1=X[a+1]-cx1,x2=X[a+2]-cx2,y0=Y[b]-cy0,y1=Y[b+1]-cy1,y2=Y[b+2]-cy2;
-    Sxx+=y0*x0;Sxy+=y0*x1;Sxz+=y0*x2;Syx+=y1*x0;Syy+=y1*x1;Syz+=y1*x2;Szx+=y2*x0;Szy+=y2*x1;Szz+=y2*x2;}
-  const q=topEig4([Sxx+Syy+Szz,Syz-Szy,Szx-Sxz,Sxy-Syx, Syz-Szy,Sxx-Syy-Szz,Sxy+Syx,Szx+Sxz, Szx-Sxz,Sxy+Syx,-Sxx+Syy-Szz,Syz+Szy, Sxy-Syx,Szx+Sxz,Syz+Szy,-Sxx-Syy+Szz]);
-  const w=q[0],x=q[1],y=q[2],z=q[3];
-  const R=[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y), 2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x), 2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)];
-  return {R,t:[cx0-(R[0]*cy0+R[1]*cy1+R[2]*cy2),cx1-(R[3]*cy0+R[4]*cy1+R[5]*cy2),cx2-(R[6]*cy0+R[7]*cy1+R[8]*cy2)]};
-}
-function pd2(X,Y,R,t,i,j){const a=i*3,b=j*3,y0=Y[b],y1=Y[b+1],y2=Y[b+2],dx=X[a]-(R[0]*y0+R[1]*y1+R[2]*y2+t[0]),dy=X[a+1]-(R[3]*y0+R[4]*y1+R[5]*y2+t[1]),dz=X[a+2]-(R[6]*y0+R[7]*y1+R[8]*y2+t[2]);return dx*dx+dy*dy+dz*dz;}
-function superpose(X,Y,pr,np,d0,Ln,deep){ // search for the superposition with the best TM-score over the given pairs
-  let best={tm:-1,R:[1,0,0,0,1,0,0,0,1],t:[0,0,0]}; if(np<3) return best;
-  const seeds=[[0,np]];
-  if(deep) for(const len of [np>>1,np>>2]){ if(len<4) break; const step=Math.max(1,len>>1); for(let s=0;s+len<=np;s+=step) seeds.push([s,len]); }
-  const sel=new Int32Array(np*2), d02=d0*d0, cut=Math.min(8,Math.max(4.5,d0)), cut2=cut*cut;
-  for(const [s,len] of seeds){
-    let T=kabsch(X,Y,pr.subarray(2*s,2*(s+len)),len), prev=-1;
-    for(let it=0;it<(deep?14:4);it++){
-      let tm=0,ns=0;
-      for(let k=0;k<np;k++){const d2=pd2(X,Y,T.R,T.t,pr[2*k],pr[2*k+1]);tm+=1/(1+d2/d02);if(d2<cut2){sel[2*ns]=pr[2*k];sel[2*ns+1]=pr[2*k+1];ns++;}}
-      tm/=Ln; if(tm>best.tm) best={tm,R:T.R,t:T.t};
-      if(ns<3||ns===prev) break; prev=ns; T=kabsch(X,Y,sel,ns);
-    }
-  }
-  return best;
-}
-function nwAlign(sc,n,m,gap){
-  const W=m+1,val=new Float32Array((n+1)*W),path=new Uint8Array((n+1)*W);
-  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){
-    const d=val[(i-1)*W+j-1]+sc[(i-1)*m+j-1],h=val[(i-1)*W+j]+(path[(i-1)*W+j]?gap:0),v=val[i*W+j-1]+(path[i*W+j-1]?gap:0);
-    if(d>=h&&d>=v){val[i*W+j]=d;path[i*W+j]=1;}else val[i*W+j]=h>v?h:v;
-  }
-  const out=[]; let i=n,j=m;
-  while(i>0&&j>0){
-    const d=val[(i-1)*W+j-1]+sc[(i-1)*m+j-1],h=val[(i-1)*W+j]+(path[(i-1)*W+j]?gap:0),v=val[i*W+j-1]+(path[i*W+j-1]?gap:0);
-    if(d>=h&&d>=v){out.push(j-1,i-1);i--;j--;}else if(h>=v)i--;else j--;
-  }
-  out.reverse(); return {pr:Int32Array.from(out),np:out.length/2};
-}
-function alignFolds(A,B){
-  const X=A.CA,Y=B.CA,n=A.n,m=B.n,Lmin=Math.min(n,m);
-  const d0f=L=>L>21?Math.max(0.5,1.24*Math.cbrt(L-15)-1.8):0.5, d0=d0f(Lmin), d02=d0*d0, sc=new Float32Array(n*m);
-  let best={tm:-1,pr:new Int32Array(0),np:0};
-  const refine=(pr,np)=>{
-    let last=-1;
-    for(let it=0;it<20&&np>=3;it++){
-      const sp=superpose(X,Y,pr,np,d0,Lmin,false); if(sp.tm>best.tm) best={tm:sp.tm,pr:pr.slice(0,2*np),np};
-      for(let i=0;i<n;i++)for(let j=0;j<m;j++) sc[i*m+j]=1/(1+pd2(X,Y,sp.R,sp.t,i,j)/d02);
-      const r=nwAlign(sc,n,m,-0.6); let key=r.np; for(let k=0;k<r.np;k++) key=(key*31+r.pr[2*k]*7+r.pr[2*k+1])%1000000007;
-      if(key===last) break; last=key; pr=r.pr; np=r.np;
-    }
-  };
-  // start 1: best gapless shift
-  const minOv=Math.max(5,Lmin>>1); let bt=-1,bk=0; const tmp=new Int32Array(2*Lmin);
-  for(let k=-(m-minOv);k<=n-minOv;k++){
-    let np=0; for(let i=Math.max(0,k);i<n&&i-k<m;i++){tmp[2*np]=i;tmp[2*np+1]=i-k;np++;}
-    if(np<minOv) continue; const T=kabsch(X,Y,tmp,np); let tm=0; for(let q=0;q<np;q++) tm+=1/(1+pd2(X,Y,T.R,T.t,tmp[2*q],tmp[2*q+1])/d02);
-    if(tm>bt){bt=tm;bk=k;}
-  }
-  { let np=0; for(let i=Math.max(0,bk);i<n&&i-bk<m;i++){tmp[2*np]=i;tmp[2*np+1]=i-bk;np++;} refine(tmp.slice(0,2*np),np); }
-  // start 2: match helix to helix and strand to strand
-  for(let i=0;i<n;i++)for(let j=0;j<m;j++) sc[i*m+j]=A.ss[i]===B.ss[j]?1:0;
-  { const r=nwAlign(sc,n,m,-1); refine(r.pr,r.np); }
-  const fin=superpose(X,Y,best.pr,best.np,d0,Lmin,true);
-  const tmA=superpose(X,Y,best.pr,best.np,d0f(n),n,true).tm, tmB=superpose(X,Y,best.pr,best.np,d0f(m),m,true).tm;
-  const a2b=new Int16Array(n).fill(-1); let nali=0,nid=0,ss=0;
-  for(let k=0;k<best.np;k++){const i=best.pr[2*k],j=best.pr[2*k+1],d2=pd2(X,Y,fin.R,fin.t,i,j); if(d2<25){a2b[i]=j;nali++;ss+=d2;if(A.seq[i]===B.seq[j])nid++;}}
-  return {tmA,tmB,tm:Math.max(tmA,tmB),R:fin.R,t:fin.t,a2b,nali,seqid:nali?nid/nali:0,rmsd:nali?Math.sqrt(ss/nali):0};
-}
 
-/* ---------- compare two folds ---------- */
-let cmp=null, ghostB=null, rank=null, rankPts=[], rankHover=null;
-function clearCmp(){ cmp=null; if(ghostB&&scene){scene.remove(ghostB);ghostB.geometry.dispose();} ghostB=null; $("cmpOut").textContent="Pick a second protein and press Compare."; $("lgB").hidden=true; }
-function cmpNear(){ // the loaded protein's nearest shapes in the atlas, ready to compare
-  const L=$("cmpList"); if(!AT||!sp.pts||rank) return; const k=(typeof spWhich==="function")?spWhich():-1;
-  if(k<0){ if(!L.childElementCount) $("rankMsg").textContent="Rank every protein to fill this map. Click a dot or a row to compare."; return; }
-  const a=AT.p[k]; if(!a.nb||!a.nb.length) return;
-  $("rankMsg").textContent="The shapes closest to "+a.name+" in the atlas. Click one to load it and compare.";
-  L.textContent="";
-  for(const [j,tm] of a.nb){ const b=AT.p[j], btn=document.createElement("button");
-    const nm=document.createElement("b"); nm.textContent=b.name; const sp_=document.createElement("span"); sp_.textContent=LN(b.lin)+" · TM "+tm.toFixed(2);
-    btn.append(nm,sp_); btn.title="Load "+b.name+" and compare it with "+a.name;
-    btn.addEventListener("click",()=>{ const keep=cur; spSelect(j,true); setTimeout(()=>{ const sel=$("selCmp"); const o=[...sel.options].find(o=>o.value===keep.id); if(o){ sel.value=keep.id; $("btnCmp").click(); } },900); });
-    L.append(btn); }
-}
-function fillCmp(){ const sel=$("selCmp"),keep=sel.value; sel.textContent=""; for(const P of LIB) if(P!==cur) sel.add(new Option(P.name+" ("+P.cls+")",P.id)); if([...sel.options].some(o=>o.value===keep)) sel.value=keep; }
-function simpleTube(pts,rad){
-  const curve=new THREE.CatmullRomCurve3(pts,false,"centripetal"),Sn=(pts.length-1)*3+1,K=6,pos=new Float32Array(Sn*K*3),nor=new Float32Array(Sn*K*3),idx=[];
-  const T=new THREE.Vector3(),N=new THREE.Vector3(1,0,0),B=new THREE.Vector3(),p=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3();
-  for(let s=0;s<Sn;s++){
-    const u=s/(Sn-1); curve.getPoint(u,p); curve.getPoint(Math.min(1,u+0.5/(Sn-1)),a); curve.getPoint(Math.max(0,u-0.5/(Sn-1)),b); T.subVectors(a,b).normalize();
-    N.addScaledVector(T,-N.dot(T)); if(N.lengthSq()<1e-6) N.set(T.y,-T.x,0.01); N.normalize(); B.crossVectors(T,N);
-    for(let k=0;k<K;k++){const ang=k/K*Math.PI*2,c=Math.cos(ang),sn=Math.sin(ang),o=(s*K+k)*3,qx=N.x*c+B.x*sn,qy=N.y*c+B.y*sn,qz=N.z*c+B.z*sn;
-      nor[o]=qx;nor[o+1]=qy;nor[o+2]=qz;pos[o]=p.x+qx*rad;pos[o+1]=p.y+qy*rad;pos[o+2]=p.z+qz*rad;
-      if(s<Sn-1){const k2=(k+1)%K,A=s*K+k,Bq=s*K+k2,C=(s+1)*K+k,D=(s+1)*K+k2;idx.push(A,C,Bq,Bq,C,D);}}
-  }
-  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3)); g.setAttribute("normal",new THREE.BufferAttribute(nor,3)); g.setIndex(idx); return g;
-}
-function showGhostB(){
-  if(ghostB&&scene){scene.remove(ghostB);ghostB.geometry.dispose();} ghostB=null;
-  if(!cmp||!renderer||S.ghostB===false||!cur.cen) return;
-  const B=cmp.B,R=cmp.res.R,t=cmp.res.t,c=cur.cen; let lo=1e9,hi=-1; for(const j of cmp.res.a2b) if(j>=0){if(j<lo)lo=j;if(j>hi)hi=j;}
-  if(hi-lo<3) return; const pts=[];
-  for(let j=lo;j<=hi;j++){const y0=B.CA[j*3],y1=B.CA[j*3+1],y2=B.CA[j*3+2];pts.push(new THREE.Vector3(R[0]*y0+R[1]*y1+R[2]*y2+t[0]-c[0],R[3]*y0+R[4]*y1+R[5]*y2+t[1]-c[1],R[6]*y0+R[7]*y1+R[8]*y2+t[2]-c[2]));}
-  ghostB=new THREE.Mesh(simpleTube(pts,0.45),new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:0.45,depthWrite:false})); scene.add(ghostB);
-}
-function runCompare(id){
-  const B=LIB.find(p=>p.id===id); if(!B||B===cur) return;
-  const res=alignFolds(cur,B); cmp={B,res}; $("selCmp").value=id;
-  const idp=Math.round(res.seqid*100);
-  const verdict=res.tm>=0.5?(res.seqid<0.25?"Same fold, distant sequence.":"Same fold, and the sequences are still recognisably related."):res.tm>=0.3?"Partly similar architecture, not clearly the same fold.":"Different folds.";
-  $("cmpOut").textContent=cur.name+" and "+B.name+": TM-score "+res.tm.toFixed(2)+", "+res.nali+" positions superpose within 5 Å, and "+idp+"% of those carry the same amino acid. "+verdict;
-  $("lgB").hidden=false; $("lgBname").textContent=B.name; showGhostB(); recompose(); drawRank();
-}
-async function runRank(){
-  const me=cur,out=[]; $("btnRank").disabled=true;
-  for(const B of LIB){ if(B===me||B.atlasK!=null) continue; if(cur!==me) break; $("rankMsg").textContent="Comparing with "+B.name+"…"; await new Promise(r=>setTimeout(r,0)); const r=alignFolds(me,B); out.push({B,tm:r.tm,id:r.seqid}); }
-  $("btnRank").disabled=false; if(cur!==me) return;
-  out.sort((a,b)=>b.tm-a.tm); rank=out; $("rankMsg").textContent="Most similar shapes to "+me.name+", best first.";
-  const L=$("cmpList"); L.textContent="";
-  for(const r of out.slice(0,14)){const b=document.createElement("button"),n=document.createElement("b"),s=document.createElement("span");n.textContent=r.B.name;s.textContent="TM "+r.tm.toFixed(2)+" · "+Math.round(r.id*100)+"% id";b.append(n,s);b.addEventListener("click",()=>runCompare(r.B.id));L.append(b);}
-  drawRank();
-}
-function drawRank(){
-  const [g,w,h]=fit($("cmpPlot")); g.clearRect(0,0,w,h);
-  const L=44,B=34,R=14,T=14,xmax=rank?Math.max(40,Math.ceil(Math.max(...rank.map(r=>r.id))*100/10)*10):40,X=v=>L+v*100/xmax*(w-L-R),Y=v=>h-B-v*(h-B-T);
-  g.fillStyle="rgba(255,42,26,.10)"; g.fillRect(X(0),Y(1),X(0.25)-X(0),Y(0.5)-Y(1));
-  g.font="11px "+css("--mono"); g.strokeStyle=css("--line"); g.lineWidth=1; g.fillStyle=css("--mute");
-  for(let v=0;v<=1.001;v+=0.25){g.beginPath();g.moveTo(L,Y(v));g.lineTo(w-R,Y(v));g.stroke();g.fillText(v.toFixed(2),8,Y(v)+4);}
-  for(let v=0;v<=xmax;v+=10){g.beginPath();g.moveTo(X(v/100),T);g.lineTo(X(v/100),h-B);g.stroke();g.fillText(v+"%",X(v/100)-8,h-B+14);}
-  g.fillText("same amino acid at superposed positions →",L+4,h-5); g.fillText("↑ TM-score (shape)",L+4,T+10);
-  g.fillStyle=css("--accent"); g.fillText("same fold, distant sequence",X(0)+6,Y(0.5)-6);
-  rankPts=[]; if(!rank) return;
-  for(const r of rank){const x=X(r.id),y=Y(r.tm),sel=cmp&&cmp.B===r.B; g.fillStyle=CLASSCOL[CLASSES.indexOf(r.B.cls)]||"#fff"; g.globalAlpha=0.9; g.beginPath(); g.arc(x,y,5.5,0,7); g.fill(); g.globalAlpha=1;
-    if(sel){g.strokeStyle="#fff";g.lineWidth=2;g.beginPath();g.arc(x,y,8,0,7);g.stroke();} rankPts.push({B:r.B,x,y});}
-  const labs=new Set(rank.slice(0,5).map(r=>r.B)); if(cmp) labs.add(cmp.B); if(rankHover) labs.add(rankHover.B);
-  g.font="600 12px "+css("--body"); g.fillStyle=css("--ink");
-  for(const q of rankPts) if(labs.has(q.B)){const tw=g.measureText(q.B.name).width; g.fillText(q.B.name,Math.min(w-tw-6,q.x+9),q.y+4);}
-}
-function rankPick(ev){const r=$("cmpPlot").getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=14;for(const q of rankPts){const d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;best=q;}}return best;}
 
-/* ---------- protein space: 3D atlas ---------- */
-const LINCOL={"Bacteria":"#39a9ff","Archaea":"#ff5d8f","Plants":"#7bd35a","Fungi":"#c9a26b","Insects":"#ffc93c","Vertebrates":"#b592f0","Other animals":"#ff8c42","Curated set":"#e9e6df","Other eukaryotes":"#9ad0c2","Viruses":"#b8b8b8"};
-const RANGECOL={...LINCOL,"Animals":"#ff6f61","Eukaryotes":"#9ad0c2","Prokaryotes":"#5f8dd3","Widespread":"#808080","Unassigned":"#4a4a4a"};
-const SSCCOL={"Mostly helix":"#e36f9c","Mostly sheet":"#5cc8c0","Helix and sheet":"#b592f0","Little regular structure":"#808080"};
-let AT=null; const sp={off:new Set(),sel:-1,hover:-1}; const LN=l=>l==="Curated set"?"Hand-picked":l;
-function b64(s,T){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer);}
-const chunkOf=l=>"atlas/"+l.toLowerCase().replace(/[^a-z]+/g,"-")+".js";
-function needChunk(lin){ return window.ATLAS_COORDS&&ATLAS_COORDS[lin]?Promise.resolve():loadScript(chunkOf(lin)); }
-function atlasEntry(k){ // needs the lineage's coordinate file to be loaded already (see withAtlas)
-  const a=AT.p[k]; if(a.P) return a.P;
-  if(a.cur){ a.P=LIB.find(p=>p.id===a.cur)||null; if(a.P) return a.P; }
-  const c=a.seq?[a.seq,a.pl,a.ca,a.cb]:(window.ATLAS_COORDS&&ATLAS_COORDS[a.lin]||{})[a.id]; if(!c) return null;
-  a.P=prep({id:a.id,name:a.name,cls:a.lin,org:a.org,atlasK:k,note:a.fam||"",seq:c[0],plddt:Array.from(b64(c[1],Uint8Array)),ca:b64(c[2],Int16Array),cb:b64(c[3],Int16Array)});
-  if(!LIB.includes(a.P)) LIB.push(a.P); return a.P;
-}
-function withAtlas(k,cb){ const a=AT.p[k]; if(a.P||a.cur||a.seq) return cb(atlasEntry(k)); needChunk(a.lin).then(()=>cb(atlasEntry(k))).catch(()=>{ $("spLead").textContent="The coordinate file for "+a.lin+" could not be loaded."; }); }
-function ensureLineage(lin,done){ // prepare every atlas protein of one lineage, a few at a time
-  if(!AT) return done(); (AT.p.some(a=>a.lin===lin&&!a.seq&&!a.cur&&!a.P)?needChunk(lin):Promise.resolve()).then(()=>{ const ks=AT.p.map((a,k)=>a.lin===lin&&!a.P?k:-1).filter(k=>k>=0); let q=0;
-    const some=()=>{ const t=performance.now(); while(q<ks.length&&performance.now()-t<16) atlasEntry(ks[q++]); if(q<ks.length){ $("cards").textContent="Preparing "+lin+": "+q+" of "+ks.length+"…"; setTimeout(some,10); } else done(); }; some(); }).catch(()=>done());
-}
-const ramp=t=>{const s=[[70,70,70],[115,115,115],[160,160,160],[208,208,208],[255,255,255]],x=Math.max(0,Math.min(1,t))*4,i=Math.min(3,Math.floor(x)),f=x-i;return "rgb("+s[i].map((v,k)=>Math.round(v+(s[i+1][k]-v)*f)).join(",")+")";};
-function spRange(key){const v=AT.p.map(a=>a[key]).filter(Number.isFinite).sort((a,b)=>a-b);return [v[Math.floor(v.length*0.02)],v[Math.floor(v.length*0.98)]];}
-function spPass(a){
-  if(sp.off.has(a.lin)) return false;
-  if($("chkSpGrp").checked&&a.cl<0) return false;
-  if($("chkSpOwn").checked&&!a.own) return false;
-  if($("chkSpNovel").checked&&!(a.own&&a.xm<0.5)) return false;
-  if($("chkSpOut").checked&&!(a.oz>=3)) return false;
-  const q=$("txtSp").value.trim().toLowerCase(); if(q&&!(a.name.toLowerCase().includes(q)||a.org.toLowerCase().includes(q)||a.id.toLowerCase()===q)) return false;
-  return true;
-}
-function spPaint(){
-  if(!AT||!sp.pts) return; const mode=$("selSpColor").value, col=sp.pts.geometry.attributes.color.array, pa=sp.pts.geometry.attributes.position.array, pd=sp.dim.geometry.attributes.position.array, c=new THREE.Color(), L=$("spLegend"); let rng=null, shown=0;
-  if(["oz","hy","ch","n","pm"].includes(mode)) rng=spRange(mode);
-  AT.p.forEach((a,k)=>{
-    const s=mode==="lin"?LINCOL[a.lin]:mode==="rg"?RANGECOL[a.rg]:mode==="ssc"?SSCCOL[a.ssc]:mode==="cl"?(a.cl<0?"#4a4a4a":"hsl("+(a.cl*137.5%360)+",72%,62%)"):ramp((a[mode]-rng[0])/((rng[1]-rng[0])||1));
-    c.set(s||"#4a4a4a"); const ok=spPass(a); a.ok=ok; if(ok) shown++; col[k*3]=c.r;col[k*3+1]=c.g;col[k*3+2]=c.b;
-    pa[k*3]=ok?a.x:9e4; pa[k*3+1]=ok?a.y:9e4; pa[k*3+2]=ok?a.z:9e4; pd[k*3]=ok?9e4:a.x; pd[k*3+1]=ok?9e4:a.y; pd[k*3+2]=ok?9e4:a.z;
-  });
-  sp.pts.geometry.attributes.color.needsUpdate=true; sp.pts.geometry.attributes.position.needsUpdate=true; sp.dim.geometry.attributes.position.needsUpdate=true;
-  L.textContent=""; const sw=(t,cc)=>{const s=document.createElement("span"),i=document.createElement("i");i.style.background=cc;s.append(i,t);L.append(s);};
-  const cnt=document.createElement("span"); cnt.textContent=shown+" of "+AT.p.length+" shown ·"; L.append(cnt);
-  if(mode==="lin") AT.lineages.forEach(l=>sw(LN(l),LINCOL[l]));
-  else if(mode==="rg") [...new Set(AT.p.map(a=>a.rg))].sort().forEach(r=>sw(r==="Widespread"?"Widespread across life":r==="Unassigned"?"No family assigned":r+" only",RANGECOL[r]));
-  else if(mode==="ssc") Object.keys(SSCCOL).forEach(r=>sw(r,SSCCOL[r]));
-  else if(mode==="cl"){ sw("Each colour is one group of look-alike shapes","hsl(137,72%,62%)"); sw("No look-alike in the atlas","#4a4a4a"); }
-  else { const f=v=>mode==="hy"||mode==="pm"&&false?Math.round(v*100)+"%":mode==="ch"?v.toFixed(2):mode==="oz"?v.toFixed(1):Math.round(v); const s=document.createElement("span"),b=document.createElement("span"); b.className="bar"; b.style.background="linear-gradient(90deg,"+[0,0.25,0.5,0.75,1].map(ramp).join(",")+")"; s.append(f(rng[0]),b,f(rng[1])); L.append(s); }
-}
-function spRow(k,extra){ const a=AT.p[k],b=document.createElement("button"),n=document.createElement("b"),i=document.createElement("i"),s=document.createElement("span"); b.className="sprow"; i.style.background=LINCOL[a.lin]; n.append(i,a.name); s.textContent=extra.replace("Curated set","Hand-picked"); b.append(n,s); b.title=a.org; b.addEventListener("click",()=>spSelect(k,true)); return b; }
-function spInfo(k){
-  const a=AT.p[k],I=$("spInfo"); I.textContent="";
-  const h=document.createElement("h3"); h.textContent=a.name; const sub=document.createElement("div"); sub.className="mute small"; sub.textContent=a.org+" · "+LN(a.lin)+" · "+a.n+" residues · mean pLDDT "+Math.round(a.pm);
-  const dl=document.createElement("dl"); const row=(t,v)=>{const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=t;dd.textContent=v;dl.append(dt,dd);};
-  if(a.fd) row("Fold class",a.fd+" (CATH topology it was sampled from)");
-  row("Family",a.fam||"No Pfam family assigned"); row("Shape group",(a.cm||"No look-alike in the atlas: nothing scores 0.5 or more against it").replace("Curated set","hand-picked"));
-  if(a.xn>=0) row("Other lineages","Closest shape outside "+(a.rg==="Animals"?"animals":a.lin)+": "+AT.p[a.xn].name+" ("+AT.p[a.xn].lin+"), TM "+a.xm.toFixed(2));
-  row("Composition",a.cn||"");
-  const nb=document.createElement("div"); nb.id="spNb"; const t=document.createElement("div"); t.className="mute small"; t.textContent="Closest shapes"; nb.append(t); for(const [j,tm] of a.nb) nb.append(spRow(j,AT.p[j].lin+" · TM "+tm.toFixed(2)));
-  I.append(h,sub,dl,nb);
-}
-function spMark(k){
-  if(!sp.pts) return; sp.sel=k; const on=k>=0; sp.halo.visible=on; sp.lines.visible=on; if(!on) return;
-  const a=AT.p[k]; sp.halo.position.set(a.x,a.y,a.z); const arr=sp.lines.geometry.attributes.position.array; a.nb.forEach(([j],q)=>{const b=AT.p[j];arr.set([a.x,a.y,a.z,b.x,b.y,b.z],q*6);});
-  sp.lines.geometry.setDrawRange(0,a.nb.length*2); sp.lines.geometry.attributes.position.needsUpdate=true;
-}
-function spSelect(k,loadIt){ spMark(k); spInfo(k); if(loadIt) withAtlas(k,P=>{ if(P&&P!==cur) load(P,true); }); }
-function spPick(ev){
-  const r=sp.renderer.domElement.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top,v=new THREE.Vector3(); let best=-1,bd=11,bz=9;
-  AT.p.forEach((a,k)=>{ if(!a.ok) return; v.set(a.x,a.y,a.z).project(sp.camera); if(v.z>1) return; const d=Math.hypot((v.x+1)/2*r.width-mx,(1-v.y)/2*r.height-my); if(d<bd&&(d<bd-3||v.z<bz)){bd=d;bz=v.z;best=k;} });
-  return best;
-}
-function initSpace(){
-  AT=window.ATLAS||null;
-  if(!AT||!renderer){ $("spLead").textContent=AT?"The 3D map needs WebGL, which this browser did not provide.":"The atlas data file (atlas.js) was not found next to this page, so the 3D map is unavailable."; $("spGrid").hidden=true; return; }
-  $("spLead").textContent=AT.meta.lead;
-  const box=$("spView"); sp.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); sp.renderer.setPixelRatio(Math.min(devicePixelRatio,2)); box.append(sp.renderer.domElement);
-  sp.scene=new THREE.Scene(); sp.camera=new THREE.PerspectiveCamera(42,1,1,2000); sp.camera.position.set(0,0,285);
-  sp.controls=new THREE.OrbitControls(sp.camera,sp.renderer.domElement); sp.controls.enableDamping=true; sp.controls.autoRotateSpeed=0.6; sp.controls.minDistance=20; sp.controls.maxDistance=420;
-  const n=AT.p.length,pos=new Float32Array(n*3),col=new Float32Array(n*3); AT.p.forEach((a,k)=>{pos[k*3]=a.x;pos[k*3+1]=a.y;pos[k*3+2]=a.z;});
-  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3)); g.setAttribute("color",new THREE.BufferAttribute(col,3));
-  const cv=document.createElement("canvas"); cv.width=cv.height=64; const c2=cv.getContext("2d"); c2.fillStyle="#fff"; c2.beginPath(); c2.arc(32,32,29,0,7); c2.fill();
-  sp.pts=new THREE.Points(g,new THREE.PointsMaterial({size:n>1500?4.4:7.5,vertexColors:true,map:new THREE.CanvasTexture(cv),alphaTest:0.5,transparent:true,sizeAttenuation:true})); sp.pts.frustumCulled=false; sp.scene.add(sp.pts);
-  const gd=new THREE.BufferGeometry(); gd.setAttribute("position",new THREE.BufferAttribute(new Float32Array(n*3),3));
-  sp.dim=new THREE.Points(gd,new THREE.PointsMaterial({size:n>1500?2.2:4,color:0x808080,map:sp.pts.material.map,transparent:true,opacity:0.22,depthWrite:false,sizeAttenuation:true})); sp.dim.frustumCulled=false; sp.dim.renderOrder=-1; sp.scene.add(sp.dim);
-  sp.halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glow.material.map,color:0xffffff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true})); sp.halo.scale.set(22,22,1); sp.halo.visible=false; sp.scene.add(sp.halo);
-  const lg=new THREE.BufferGeometry(); lg.setAttribute("position",new THREE.BufferAttribute(new Float32Array(8*6),3)); sp.lines=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.55})); sp.lines.frustumCulled=false; sp.lines.visible=false; sp.scene.add(sp.lines);
-  const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;sp.renderer.setSize(w,h,false);sp.camera.aspect=w/h;sp.camera.updateProjectionMatrix();}; new ResizeObserver(size).observe(box); size();
-  const el=sp.renderer.domElement; let dn=null;
-  el.addEventListener("pointerdown",e=>{dn=[e.clientX,e.clientY];});
-  el.addEventListener("pointerup",e=>{ if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5) return; const k=spPick(e); if(k>=0){audio();spSelect(k,true);} });
-  el.addEventListener("pointermove",e=>{ if(e.buttons) return; const k=spPick(e),T=$("spTip"); if(k<0){T.style.display="none";el.style.cursor="grab";return;} const r=box.getBoundingClientRect(); T.textContent=AT.p[k].name+" · "+LN(AT.p[k].lin); T.style.display="block"; T.style.left=Math.min(r.width-180,e.clientX-r.left+12)+"px"; T.style.top=(e.clientY-r.top+12)+"px"; el.style.cursor="pointer"; });
-  el.addEventListener("pointerleave",()=>{$("spTip").style.display="none";});
-  const LB=$("spLin"); AT.lineages.forEach(l=>{const b=document.createElement("button"),i=document.createElement("i");b.className="chip";b.setAttribute("aria-pressed","true");i.style.background=LINCOL[l];b.append(i,LN(l));b.addEventListener("click",()=>{sp.off.has(l)?sp.off.delete(l):sp.off.add(l);b.setAttribute("aria-pressed",String(!sp.off.has(l)));spPaint();});LB.append(b);});
-  for(const id of ["selSpColor","chkSpGrp","chkSpOwn","chkSpNovel","chkSpOut"]) $(id).addEventListener("change",spPaint); $("txtSp").addEventListener("input",spPaint);
-  const F=$("spFind"); for(const blk of AT.find){ const d=document.createElement("div"),h=document.createElement("h3"),p=document.createElement("p"),l=document.createElement("div"); h.textContent=blk.title; p.className="mute small"; p.textContent=blk.text; l.className="list"; for(const [k,x] of blk.rows) l.append(spRow(k,x)); d.append(h,p,l); F.append(d); }
-  const NL=$("spNotes"); for(const t of AT.meta.notes){const li=document.createElement("li");li.textContent=t;NL.append(li);}
-  spPaint();
-  buildAtlas(); if(cur) spSync();
-}
-function spWhich(){ if(!AT||!cur) return -1; const ids=[cur.id,cur.base&&cur.base.id,(cur.id||"").split(/[:#]/)[0]].filter(Boolean);
-  for(const id of ids){ const k=AT.p.findIndex(a=>a.id===id||a.cur===id); if(k>=0) return k; } return -1; }
-function spSync(){ if(!AT||!sp.pts||!cur) return; const k=spWhich(); if(k>=0){ if(k!==sp.sel){spMark(k);spInfo(k);} } else { spMark(-1); spMsg(); } }
-function spMsg(){ const I=$("spInfo"); I.textContent=""; const d=document.createElement("div"); d.className="mute";
-  d.textContent=cur?cur.name+" is not one of the atlas proteins, so it has no place on this map. Load an atlas protein, or click any point.":""; I.append(d); }
-function spFocus(){ // bring the loaded protein to the middle of the view
-  if(!sp.pts) return; const k=spWhich(); if(k<0){ spSync(); return; }
-  const a=AT.p[k]; spMark(k); spInfo(k);
-  const t=sp.controls.target, c=sp.camera, d=c.position.clone().sub(t); if(d.length()>120) d.setLength(120);
-  t.set(a.x,a.y,a.z); c.position.copy(t).add(d); sp.controls.update();
-}
-function spFrame(){ if(!sp.renderer) return; sp.controls.autoRotate=$("chkSpSpin").checked&&!matchMedia("(prefers-reduced-motion:reduce)").matches; sp.controls.update(); if(sp.halo.visible){const s=20+3*Math.sin(performance.now()/260);sp.halo.scale.set(s,s,1);} sp.renderer.render(sp.scene,sp.camera); }
 
-/* ---------- family trees ---------- */
-const evo={F:null,node:-1,cache:{},pts:[],walk:0,shape:null};
-function loadScript(src){ return loadScript.c[src]||(loadScript.c[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=()=>ok();s.onerror=()=>{delete loadScript.c[src];no(new Error("could not load "+src));};document.head.append(s);})); } loadScript.c={};
-function needFam(key){ return window.FAMILIES&&FAMILIES[key]?Promise.resolve(FAMILIES[key]):loadScript("families/"+key+".js").then(()=>FAMILIES[key]); }
-function famNode(F,i){
-  const ck=F.key+":"+i; if(evo.cache[ck]) return evo.cache[ck]; const nd=F.nodes[i]; let P;
-  if(nd.t){ P=LIB.find(p=>p.id===nd.acc&&p.atlasK==null)||{id:nd.acc,name:nd.nm,cls:"Family tree",org:nd.org,note:"A living member of the family: "+F.title+".",seq:nd.seq,plddt:Array.from(b64(nd.pl,Uint8Array)),ca:b64(nd.ca,Int16Array),cb:b64(nd.cb,Int16Array)}; }
-  else {
-    const T=F.nodes[nd.tpl],tr=b64(nd.tr,Uint16Array),tca=b64(T.ca,Int16Array),tcb=b64(T.cb,Int16Array),tpl=b64(T.pl,Uint8Array),post=b64(nd.post,Uint8Array),n=tr.length,ca=new Int16Array(n*3),cb=new Int16Array(n*3),pl=[];
-    for(let k=0;k<n;k++){const j=tr[k];for(let q=0;q<3;q++){ca[k*3+q]=tca[j*3+q];cb[k*3+q]=tcb[j*3+q];}pl.push(Math.min(tpl[j],post[k]));}
-    P={id:F.key+":anc"+i,custom:true,name:nd.p<0?"Oldest inferred ancestor of the family":"Inferred ancestor ("+nd.tx+")",cls:"Family tree",org:"inferred, no longer exists",
-      note:"Reconstructed ancestor of "+nd.nd+" living proteins in the family "+F.title+". Mean confidence of the inferred residues "+Math.round(nd.mp*100)+"%. Shape borrowed from "+T.nm+" ("+T.org+")"+(nd.drop?"; "+nd.drop+" inferred residues with no place in that shape were left out":"")+".",seq:nd.seq,plddt:pl,ca,cb};
-  }
-  if(!P.CA) P=prep(P); P.fam=F.key; P.col=Array.from(b64(nd.col,Uint16Array)); P.famNode=i; evo.cache[ck]=P; return P;
-}
-function evoPath(i){ const out=[]; while(i>=0){ out.push(i); i=evo.F.nodes[i].p; } return out; }
-function evoShow(F,node){
-  evo.shape=null; evo.F=F; evo.node=node; $("selFam").value=F.key; const N=F.nodes, cv=$("evoTree"), tips=N.filter(n=>n.t).length, H=Math.max(260,tips*19+26); cv.style.height=H+"px";
-  const [g,w,h]=fit(cv); g.clearRect(0,0,w,h);
-  const depth=new Float32Array(N.length), y=new Float32Array(N.length); let k=0,maxd=0; N.forEach((n,i)=>{depth[i]=n.p<0?0:depth[n.p]+n.l; if(depth[i]>maxd)maxd=depth[i];});
-  N.forEach((n,i)=>{ if(n.t) y[i]=14+(k++)*19+6; }); for(let i=N.length-1;i>=0;i--) if(!N[i].t){ let s=0,c=0; N.forEach((m,j)=>{ if(m.p===i){s+=y[j];c++;} }); y[i]=c?s/c:0; }
-  const ht=new Float32Array(N.length); for(let i=N.length-1;i>0;i--) if(ht[N[i].p]<ht[i]+1) ht[N[i].p]=ht[i]+1; // tips aligned on the right: easier to read and click than true branch lengths
-  for(let i=0;i<N.length;i++) depth[i]=ht[0]-ht[i]; maxd=ht[0];
-  const X0=14,X1=w*0.5,X=d=>X0+d/(maxd||1)*(X1-X0), path=new Set(node>=0?evoPath(node):[]), under=new Set();
-  if(node>=0&&!N[node].t) N.forEach((n,i)=>{ let j=i; while(j>=0){ if(j===node){under.add(i);break;} j=N[j].p; } });
-  evo.pts=[];
-  N.forEach((n,i)=>{ if(n.p<0) return; const on=path.has(i)&&path.has(n.p); g.strokeStyle=on?css("--accent"):under.has(i)?"#cfcfcf":"#555555"; g.lineWidth=on?2.4:1.2; g.beginPath(); g.moveTo(X(depth[n.p]),y[n.p]); g.lineTo(X(depth[n.p]),y[i]); g.lineTo(X(depth[i]),y[i]); g.stroke(); });
-  g.font="11px "+css("--mono");
-  N.forEach((n,i)=>{
-    const x=X(depth[i]); evo.pts.push({i,x,y:y[i],tip:n.t});
-    if(n.t){ g.fillStyle=LINCOL[n.lin]||"#9ad0c2"; g.beginPath(); g.arc(x,y[i],4.5,0,7); g.fill(); g.strokeStyle="#333333"; g.setLineDash([2,3]); g.lineWidth=1; g.beginPath(); g.moveTo(x+7,y[i]); g.lineTo(X1+6,y[i]); g.stroke(); g.setLineDash([]);
-      g.fillStyle=i===node?css("--accent"):css("--ink"); g.font=(i===node?"600 ":"")+"12px "+css("--body"); let t=n.nm+" · "+n.org; const mw=w-X1-18; while(g.measureText(t).width>mw&&t.length>8) t=t.slice(0,-2); if(t.length<(n.nm+" · "+n.org).length) t+="…"; g.fillText(t,X1+12,y[i]+4); }
-    else { g.fillStyle=path.has(i)?css("--accent"):"#b0b0b0"; g.beginPath(); g.arc(x,y[i],i===node?6:3.6,0,7); g.fill();
-      if((n.p<0||N[n.p].tx!==n.tx)&&X1-x>g.measureText(n.tx).width*0.95+14){ g.font="10.5px "+css("--mono"); g.fillStyle=css("--mute"); g.fillText(n.tx,x+6,y[i]-5); } }
-    if(i===node){ g.strokeStyle="#fff"; g.lineWidth=2; g.beginPath(); g.arc(x,y[i],n.t?7.5:8.5,0,7); g.stroke(); }
-  });
-  const I=$("evoInfo"); I.textContent=""; const h3=document.createElement("h3"),p=document.createElement("div"); I.append(h3,p);
-  if(node<0){ h3.textContent=F.title; p.className="mute"; p.textContent=F.n+" living proteins and "+(N.length-F.n)+" inferred ancestors. Click any tip or branching point."; return; }
-  const n=N[node], mk=(j,txt)=>{const b=document.createElement("button");b.className="sprow";const nm=document.createElement("b");nm.textContent=txt;const s=document.createElement("span");s.textContent=N[j].t?(N[j].lin||""):Math.round(N[j].mp*100)+"% sure";b.append(nm,s);b.addEventListener("click",()=>evoLoad(j));return b;};
-  h3.textContent=n.t?n.nm:(n.p<0?"Oldest inferred ancestor":"Inferred ancestor: "+n.tx);
-  p.textContent=n.t?n.org+" · alive today · "+n.seq.length+" residues":"No longer exists. Common ancestor of "+n.nd+" of the living proteins shown. "+n.seq.length+" residues inferred, "+Math.round(n.mp*100)+"% mean confidence. Shape borrowed from "+N[n.tpl].nm+".";
-  const anc=evoPath(node).slice(1); if(anc.length){ const t=document.createElement("div"); t.className="mute small"; t.textContent="Its ancestors, most recent first"; const l=document.createElement("div"); l.className="list"; anc.forEach(j=>l.append(mk(j,N[j].p<0?"Oldest ancestor of the family":"Ancestor: "+N[j].tx))); I.append(t,l); }
-  if(!n.t){ const t=document.createElement("div"); t.className="mute small"; t.textContent="Living descendants"; const l=document.createElement("div"); l.className="list"; [...under].filter(j=>N[j].t).slice(0,30).forEach(j=>l.append(mk(j,N[j].nm+" · "+N[j].org))); I.append(t,l); }
-}
-function evoLoad(i,keepWalk){ if(!keepWalk) evo.walk++; const P=famNode(evo.F,i); evo.node=i; if(P!==cur) load(P,true); else evoShow(evo.F,i); }
-function evoSync(){
-  if(!AT||!AT.famOf||!cur) return; const key=cur.fam||AT.famOf[cur.id]||AT.famOf[(cur.id||"").split(":")[0]];
-  const tb=document.querySelector('#tabs button[data-t="evoSec"]'); if(tb) tb.dataset.has=key?"1":"0";
-  if(!key){ evo.F=null; evo.node=-1; evo.pts=[]; evo.shape=null; $("selFam").value="";
-    const T=shapeTree(); if(T){ $("evoMsg").textContent="No family tree for "+cur.name+": showing the shapes that look like it."; shapeShow(T); return; }
-    const cv=$("evoTree"); cv.style.height="120px"; const [g,w,h]=fit(cv); g.clearRect(0,0,w,h);
-    const a=AT.p&&AT.p.find(x=>x.id===cur.id), why=a&&a.cm?"It sits in a "+a.cm.charAt(0).toLowerCase()+a.cm.slice(1)+". Those are look-alikes by shape, which is not the same as a family tree.":"";
-    $("evoMsg").textContent="No family tree has been built for "+cur.name+" yet.";
-    $("evoInfo").innerHTML=""; const d=document.createElement("div"); d.className="mute"; d.textContent="This tab always follows the protein that is loaded. "+cur.name+" has no tree yet: trees exist for 400 families, covering just under three quarters of the atlas. "+why+" You can still browse another family from the list; loading a protein brings this tab back to that protein."; $("evoInfo").append(d); return; }
-  const me=cur; needFam(key).then(F=>{ if(cur!==me) return; let i=me.famNode; if(i==null){ i=F.nodes.findIndex(n=>n.t&&n.acc===me.id); if(i>=0){ me.fam=F.key; me.col=Array.from(b64(F.nodes[i].col,Uint16Array)); me.famNode=i; evo.cache[F.key+":"+i]=me; } }
-    $("evoMsg").textContent=""; evoShow(F,i==null?-1:i); }).catch(()=>{ $("evoMsg").textContent="The tree file for this family could not be loaded."; });
-}
+
+
+
+
+
+
+
 /* ---------- favourites and cues ---------- */
-const STORE={ get(k,d){ try{ const v=localStorage.getItem("pfm."+k); return v?JSON.parse(v):d; }catch(e){ return d; } },
-  set(k,v){ try{ localStorage.setItem("pfm."+k,JSON.stringify(v)); return true; }catch(e){ return false; } } };
+const STORE={ get(k,d){ try{ const v=localStorage.getItem("mots."+k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem("mots."+k,JSON.stringify(v)); return true; }catch(e){ return false; } } };
 let favs=STORE.get("favs",[]), cueMap=STORE.get("cues2",{});
-try{ localStorage.removeItem("pfm.cues"); }catch(e){}
 const NCUE=8;
-function pref(P){ // a small reference that can bring this protein back later
-  P=P||cur; if(!P) return null;
-  if(P.base&&P.mutSet&&P.mutSet.size) return {k:"mut",b:pref(P.base),m:[...P.mutSet].map(i=>[i,P.seq[i]]),name:P.name};
-  if(P.fam&&P.famNode!=null) return {k:"fam",f:P.fam,i:P.famNode,name:P.name};
-  if(P.atlasK!=null) return {k:"at",i:P.atlasK,id:P.id,name:P.name};
-  if(LIB.some(q=>q.id===P.id&&!q.custom)) return {k:"lib",id:P.id,name:P.name};
-  return {k:"raw",name:P.name,P:{id:P.id,name:P.name,cls:P.cls||"Yours",org:P.org||"",note:P.note||"",custom:true,
-    seq:P.seq,plddt:Array.from(P.plddt),ca:Array.from(P.ca),cb:Array.from(P.cb)}};
+function pref(P){ // a small reference that can bring this piece back later
+  P=P||cur; if(!P) return null; const lib=LIBS[P.w]&&LIBS[P.w].includes(P)&&P.lib;
+  if(lib) return {k:"lib",w:P.w,id:P.id,name:P.name};
+  return {k:"spec",w:P.w,id:P.id,spec:(P.base||!P.spec)?rawSpec(P):P.spec,note:P.note,name:P.name};
 }
-function sameRef(a,b){ return !!a&&!!b&&JSON.stringify(a)===JSON.stringify(b); }
-function loadRef(r,done){ // bring a referenced protein back, then call done()
-  if(!r) return; const fin=()=>{ if(done) setTimeout(done,0); };
-  if(r.k==="lib"){ const P=LIB.find(q=>q.id===r.id); if(P){ load(P,false); fin(); } return; }
-  if(r.k==="at"){ withAtlas(r.i,P=>{ if(P) load(P,false); fin(); }); return; }
-  if(r.k==="fam"){ needFam(r.f).then(F=>{ load(famNode(F,r.i),false); fin(); }).catch(()=>{}); return; }
-  if(r.k==="raw"){ let P=LIB.find(q=>q.id===r.P.id); if(!P){ P=prep(Object.assign({},r.P)); LIB.push(P); buildAtlas(); } load(P,false); fin(); return; }
-  if(r.k==="mut"){ loadRef(r.b,()=>{ const B=cur; if(!B) return; const Q=Object.assign({},B), sq=B.seq.split("");
-      for(const [i,a] of r.m) if(i<sq.length) sq[i]=a;
-      Q.seq=sq.join(""); Q.id=B.id+"#cue"; Q.custom=true; Q.cls="Evolved"; Q.base=B; Q.keepReg=true;
-      Q.mutSet=new Set(r.m.map(m=>m[0])); Q.name=r.name||B.name+" (variant)";
-      Q.note="A saved variant of "+B.name+" with "+r.m.length+" change"+(r.m.length===1?"":"s")+". Invented, not folded.";
-      load(Q,false); fin(); }); return; }
+function sameRef(a,b){ return !!a&&!!b&&a.w===b.w&&a.id===b.id; }
+function loadRef(r,done){ // bring a referenced piece back, in its own world, then call done()
+  if(!r) return; if(r.w!==WK) setWorld(r.w);
+  let P=LIB.find(q=>q.id===r.id); if(!P&&r.spec){ P=build(r.w,r.spec,{id:r.id,name:r.name,cls:"Yours",note:r.note}); LIB.push(P); buildAtlas(); }
+  if(P) load(P,true); if(done) setTimeout(done,0);
 }
 function cueState(){ return {s:S.scale,r:S.root,o:S.order,t:S.tempo,c:S.cut,p:S.sep,v:S.voices,y:S.rhythm,b:S.bass,w:S.wander,n:S.rate,l:S.loop}; }
 function applyState(q){ if(!q) return; S.scale=q.s;S.root=q.r;S.order=q.o;S.tempo=q.t;S.cut=q.c;S.sep=q.p;S.voices=q.v;
   if(q.y!=null){S.rhythm=q.y;S.bass=q.b;S.wander=q.w;}
   if(q.n!=null) S.rate=q.n; if(q.l!=null) S.loop=!!q.l;
   syncControls(); }
-// Cues belong to a protein: the same key is a different stretch on each one.
-function cueKey(P){
-  P=P||cur; if(!P) return null;
-  if(P.base) return cueKey(P.base);              // a variant marks the same chain
-  const r=pref(P); if(!r) return null;
-  if(r.k==="at") return "at:"+r.i;
-  if(r.k==="lib") return "lib:"+r.id;
-  if(r.k==="fam") return "fam:"+r.f+":"+r.i;
-  if(r.k==="raw") return "raw:"+((r.P&&r.P.id)||r.name);
-  return null;
-}
+// Cues belong to a piece: the same key is a different stretch on each one.
+function cueKey(P){ P=P||cur; return P?(P.base?cueKey(P.base):P.id):null; } // an imagined version shares its original's cues
 function cueList(){ const k=cueKey(); return (k&&cueMap[k])||[]; }
 function cueOwner(){ return cur?(cur.base?cur.base.name:cur.name):""; }
 function cueStore(){
@@ -1918,7 +1382,7 @@ function cueStore(){
 }
 function cueSave(slot){
   const k=cueKey();
-  if(!k){ $("midiMsg").textContent="This protein cannot hold cues."; return; }
+  if(!k){ $("midiMsg").textContent="This piece cannot hold cues."; return; }
   if(!region){ $("midiMsg").textContent="Loop a stretch first \u2014 shift-drag on the top strip of the score \u2014 then save it as a cue."; return; }
   const L=cueMap[k]||(cueMap[k]=[]);
   let i=slot; if(i==null){ i=L.findIndex(c=>!c); if(i<0||i>=NCUE) i=L.length<NCUE?L.length:0; }
@@ -1928,7 +1392,7 @@ function cueSave(slot){
 function cueGo(i){
   const c=cueList()[i];
   if(!c){ cueSave(i); return; }
-  if(!cur||c.reg[1]>=cur.n){ $("midiMsg").textContent="That cue falls outside this protein."; return; }
+  if(!cur||c.reg[1]>=cur.n){ $("midiMsg").textContent="That cue falls outside this piece."; return; }
   setRegion(c.reg[0],c.reg[1]);
 }
 function cueClear(i){ const k=cueKey(); if(!k||!cueMap[k]) return; cueMap[k][i]=null; cueStore(); cueUI(); }
@@ -1947,7 +1411,7 @@ function svRename(holder,get,set){
 }
 function svDetail(c){
   if(!c) return "loop a stretch, then press Save here";
-  return "residues "+(c.reg[0]+1)+" to "+(c.reg[1]+1)+" \u00b7 "+(c.reg[1]-c.reg[0]+1)+" residues";
+  return "steps "+(c.reg[0]+1)+" to "+(c.reg[1]+1)+" \u00b7 "+(c.reg[1]-c.reg[0]+1)+" long";
 }
 function svRow(n,title,detail,now,empty){
   const d=document.createElement("div"); d.className="svRow"+(empty?" empty":"");
@@ -1963,8 +1427,8 @@ function svUI(){
   if(R){
     R.textContent="";
     const L=cueList(), k=cueKey(), who=cueOwner(), h=$("svWho");
-    if(h) h.textContent=k?("On "+who+" \u00b7 "+L.filter(Boolean).length+" of 8 used. Every protein keeps its own."):
-                          "This protein cannot hold cues.";
+    if(h) h.textContent=k?("On "+who+" \u00b7 "+L.filter(Boolean).length+" of 8 used. Every piece keeps its own."):
+                          "This piece cannot hold cues.";
     for(let i=0;i<NCUE;i++){
       const c=L[i], live=!!(c&&region&&c.reg[0]===region[0]&&c.reg[1]===region[1]);
       const d=svRow(String(i+1),c?c.name:"Empty",svDetail(c),live,!c);
@@ -1981,13 +1445,13 @@ function svUI(){
   if(F){
     F.textContent="";
     if(!favs.length){ const m=document.createElement("p"); m.className="mute small"; m.style.margin="10px 0 0";
-      m.textContent="None yet. Press Favourite beside the protein's name, or the star in the header."; F.append(m); return; }
+      m.textContent="None yet. Press Favourite beside the piece's name, or the star in the header."; F.append(m); return; }
     const box=document.createElement("div"); box.id="svFavRows"; box.className=""; box.style.cssText=document.getElementById("svRows")?getComputedStyle($("svRows")).cssText:"";
     const wrap=document.createElement("div"); wrap.style.cssText="display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:10px";
     const nowr=cur?pref(cur):null;
     favs.forEach((f,i)=>{
-      const d=svRow("\u2605",f.name,f.ref&&f.ref.k==="mut"?"an evolved variant":(f.ref&&f.ref.k==="fam"?"from a family tree":"from the library"),sameRef(f.ref,nowr),false);
-      d.append(svBtn("Load","Load this protein",()=>loadRef(f.ref),"primary"),
+      const d=svRow("\u2605",f.name,(f.ref&&f.ref.w==="p"?"planets":"galaxies")+(f.ref&&f.ref.k==="lib"?", from the library":", made by you"),sameRef(f.ref,nowr),false);
+      d.append(svBtn("Load","Load this piece",()=>loadRef(f.ref),"primary"),
                svBtn("Rename","Give it a name of your own",()=>svRename(d,()=>favs[i].name,v=>{favs[i].name=v;STORE.set("favs",favs);})),
                svBtn("Remove","Take it off the list",()=>{favs.splice(i,1);STORE.set("favs",favs);favUI();svUI();}));
       wrap.append(d);
@@ -1996,21 +1460,21 @@ function svUI(){
   }
 }
 function svExport(){
-  const data={app:"protein-fold-music",v:2,saved:new Date().toISOString(),cues:cueMap,favs:favs};
+  const data={app:"music-of-the-spheres",v:2,saved:new Date().toISOString(),cues:cueMap,favs:favs};
   const blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
   const u=URL.createObjectURL(blob), a=document.createElement("a");
-  a.href=u; a.download="protein-fold-music-saves.json"; document.body.append(a); a.click(); a.remove();
+  a.href=u; a.download="music-of-the-spheres-saves.json"; document.body.append(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(u),2000);
   let nc=0, np=0; for(const k in cueMap){ const n=cueMap[k].filter(Boolean).length; if(n){ nc+=n; np++; } }
-  $("svMsg").textContent=nc+" cue"+(nc===1?"":"s")+" on "+np+" protein"+(np===1?"":"s")+
-    " and "+favs.length+" favourite"+(favs.length===1?"":"s")+" written to protein-fold-music-saves.json";
+  $("svMsg").textContent=nc+" cue"+(nc===1?"":"s")+" on "+np+" piece"+(np===1?"":"s")+
+    " and "+favs.length+" favourite"+(favs.length===1?"":"s")+" written to music-of-the-spheres-saves.json";
 }
 function svImport(file){
   const fr=new FileReader();
   fr.onerror=()=>{ $("svMsg").textContent="That file could not be read."; };
   fr.onload=()=>{
     let d; try{ d=JSON.parse(fr.result); }catch(e){ $("svMsg").textContent="That is not a saves file \u2014 it is not valid JSON."; return; }
-    if(!d||d.app!=="protein-fold-music"){ $("svMsg").textContent="That file is not from this app."; return; }
+    if(!d||d.app!=="music-of-the-spheres"){ $("svMsg").textContent="That file is not from this app."; return; }
     const old=Array.isArray(d.cues), inC=(!old&&d.cues&&typeof d.cues==="object")?d.cues:{}, inF=Array.isArray(d.favs)?d.favs:[];
     const clean=L=>Array.isArray(L)?L.slice(0,NCUE).map(c=>(c&&Array.isArray(c.reg)&&c.reg.length===2)?{reg:[c.reg[0]|0,c.reg[1]|0],name:String(c.name||((c.reg[0]|0)+1)+"\u2013"+((c.reg[1]|0)+1))}:null):[];
     let addedC=0, np=0, addedF=0, full=0;
@@ -2030,7 +1494,7 @@ function svImport(file){
     cueStore(); STORE.set("favs",favs);
     cueUI(); favUI(); svUI();
     $("svMsg").textContent=(old?"That file is from an older version, so only its favourites could be read. ":"")+
-      "Loaded "+addedC+" cue"+(addedC===1?"":"s")+" on "+np+" protein"+(np===1?"":"s")+
+      "Loaded "+addedC+" cue"+(addedC===1?"":"s")+" on "+np+" piece"+(np===1?"":"s")+
       " and "+addedF+" favourite"+(addedF===1?"":"s")+(full?" \u2014 "+full+" would not fit in the eight slots":"");
   };
   fr.readAsText(file);
@@ -2045,9 +1509,9 @@ function cueUI(){
       b.textContent=String(i+1); b.className=c?"set":"";
       const live=!!(c&&region&&c.reg[0]===region[0]&&c.reg[1]===region[1]);
       b.setAttribute("aria-current",String(live));
-      b.title=c?(who+" residues "+c.name+" \u2014 click to loop it, shift-click to clear"):
-                ("Empty cue "+(i+1)+" \u2014 loop a stretch, then click to keep it on "+(who||"this protein"));
-      b.setAttribute("aria-label",c?"Cue "+(i+1)+": residues "+c.name:"Empty cue "+(i+1));
+      b.title=c?(who+" steps "+c.name+" \u2014 click to loop it, shift-click to clear"):
+                ("Empty cue "+(i+1)+" \u2014 loop a stretch, then click to keep it on "+(who||"this piece"));
+      b.setAttribute("aria-label",c?"Cue "+(i+1)+": steps "+c.name:"Empty cue "+(i+1));
       b.addEventListener("click",e=>{ if(e.shiftKey&&c) cueClear(i); else cueGo(i); });
       R.append(b);
     }
@@ -2057,7 +1521,7 @@ function cueUI(){
 function favUI(){
   const B=$("btnFav"); if(B&&cur){ const r=pref(cur), on=favs.some(f=>sameRef(f.ref,r)); B.setAttribute("aria-pressed",String(on)); B.textContent=(on?"\u2605":"\u2606")+" Favourite"; }
   const R=$("favRow"); if(!R) return; R.textContent="";
-  if(!favs.length){ const m=document.createElement("span"); m.className="mute"; m.textContent="No favourites yet. Press Favourite next to the protein's name to keep one here."; R.append(m); return; }
+  if(!favs.length){ const m=document.createElement("span"); m.className="mute"; m.textContent="No favourites yet. Press Favourite next to the piece's name to keep one here."; R.append(m); return; }
   const h=document.createElement("span"); h.className="mute"; h.textContent="Favourites:"; R.append(h);
   favs.forEach((f,i)=>{ const b=document.createElement("button"); b.textContent=f.name; b.title=f.name+" \u2014 click to load, shift-click to remove";
     b.addEventListener("click",e=>{ if(e.shiftKey){ favs.splice(i,1); STORE.set("favs",favs); favUI(); svUI(); } else loadRef(f.ref); }); R.append(b); });
@@ -2081,359 +1545,11 @@ function initCues(){
   });
   cueUI(); favUI();
 }
-/* ---------- evolving a protein: screen, population, generations ---------- */
-const BAA="ARNDCQEGHILKMFPSTWYV", bIdx={}; for(let i=0;i<20;i++) bIdx[BAA[i]]=i;
-const BL62="83224334233332354124"+"9421542412631233121"+"a51444511421254021"+"a1463310311343011"+"d101133132133223"+"962412541343232"+"92411521343122"+"a200211242211"+"c11323232261"+"86154123137"+"8264123235"+"931343122"+"94233335"+"a022573"+"b33012"+"85122"+"9224"+"f61"+"b3"+"8";
-function blosum(a,b){ let i=bIdx[a],j=bIdx[b]; if(i==null||j==null) return 0; if(i>j){const t=i;i=j;j=t;} return parseInt(BL62[i*20-i*(i-1)/2+(j-i)],16)-4; }
-const VOL={A:88.6,R:173.4,N:114.1,D:111.1,C:108.5,Q:143.8,E:138.4,G:60.1,H:153.2,I:166.7,L:166.7,K:168.6,M:162.9,F:189.9,P:112.7,S:89,T:116.1,W:227.8,Y:193.6,V:140};
-const KDH={A:1.8,R:-4.5,N:-3.5,D:-3.5,C:2.5,Q:-3.5,E:-3.5,G:-0.4,H:-3.2,I:4.5,L:3.8,K:-3.9,M:1.9,F:2.8,P:-1.6,S:-0.8,T:-0.7,W:-0.9,Y:-1.3,V:4.2};
-const BGF={A:.0777,R:.0527,N:.0336,D:.0586,C:.0169,Q:.0393,E:.0618,G:.0691,H:.0227,I:.0591,L:.0965,K:.0595,M:.0238,F:.0414,P:.0476,S:.0656,T:.0536,W:.0115,Y:.0292,V:.0670};
-const MTHR=[-1.7,-0.5,0.5,1.4];
-const mutProfs={};
-const mut={P0:null,prof:null,pop:[],gen:0,reg:null,log:[],timer:0,left:0,tgt:null,busy:false};
 
-function mutEnv(P){ // burial, tight turns and likely disulfides, from the coordinates
-  if(P.menv) return P.menv;
-  const n=P.n, bur=new Uint16Array(n), turn=new Uint8Array(n), ds=new Int16Array(n).fill(-1);
-  for(let i=0;i<n;i++){ let c=0; for(let j=0;j<n;j++){ if(Math.abs(i-j)<2) continue; if(dist(P.CB,i,j)<10) c++; } bur[i]=c;
-    if(i>0&&i<n-1&&dist(P.CA,i-1,i+1)<5.6) turn[i]=1; }
-  for(let i=0;i<n;i++) if(P.seq[i]==="C") for(let j=i+3;j<n;j++) if(P.seq[j]==="C"&&dist(P.CB,i,j)<4.8){ ds[i]=j; ds[j]=i; }
-  P.menv={bur,turn,ds}; return P.menv;
-}
-function profBits(i,aa){ // log-odds in bits that relatives carry aa at this position
-  const pr=mut.prof, P=mut.P0; if(!pr||!P.col||P.col[i]==null||bIdx[aa]==null) return null;
-  const pc=1.4, o=P.col[i]*20, f=((pr.cnt[o+bIdx[aa]]||0)+pc*BGF[aa])/((pr.m+pc)*BGF[aa]);
-  return Math.max(-5,Math.min(4,Math.log(f)/Math.LN2));
-}
-function credScore(seq,i,to){ // how credible a change at position i to residue "to" is
-  const P=mut.P0, from=seq[i]; if(to===from) return 0;
-  const E=mutEnv(P), b=profBits(i,to); let s=b==null?blosum(from,to)*0.55:b;
-  const deep=Math.max(0,Math.min(1,(E.bur[i]-14)/12)), flex=P.plddt[i]<70?0.3:1, x=P.ss[i];
-  let pen=deep*flex*0.33*Math.max(0,KDH[from]-KDH[to]);
-  pen+=deep*flex*(Math.max(0,VOL[to]-VOL[from])/55*1.3+Math.max(0,VOL[from]-VOL[to])/55*0.5);
-  if(to==="P") pen+=flex*(x==="H"?3.2:x==="E"?2.4:0.3);
-  if(to==="G"&&(x==="H"||x==="E")) pen+=flex*0.8;
-  if(from==="G"&&E.turn[i]) pen+=flex*1.6;
-  if(E.ds[i]>=0&&from==="C") pen+=2.6;
-  return s-pen;
-}
-function mutFit(seq,mode){
-  const P=mut.P0, r=mut.reg; let f=0;
-  for(let i=r[0];i<=r[1];i++){ const b=profBits(i,seq[i]); f+=b==null?blosum(P.seq[i],seq[i])*0.4:b; }
-  if(mode==="drift") return 0;
-  if(mode==="dir"&&mut.tgt){ let m=0; for(let i=r[0];i<=r[1];i++){ const j=mut.tgt.map[i]; if(j>=0&&mut.tgt.seq[j]===seq[i]) m++; } return f*0.3+m*1.6; }
-  if(mode==="mus"){ let sm=0; for(let i=r[0];i<r[1];i++){ const d=Math.abs((aaIdx[seq[i+1]]??10)-(aaIdx[seq[i]]??10)); sm+=d<=2?0.5:d>=6?-0.5:0; } return f*0.3+sm; }
-  return f;
-}
-function mutFocus(){ const r=mut.reg||[0,0]; return (lastRes>=r[0]&&lastRes<=r[1])?lastRes:Math.round((r[0]+r[1])/2); }
-function mutRegionSet(){
-  const nr=mutRegion(), o=mut.reg;
-  if(o&&mut.log.length&&(o[0]!==nr[0]||o[1]!==nr[1])){ mutStop(); mut.pop=[]; mut.gen=0; mut.log=[]; mut.regMsg="the region changed, so the run started again"; }
-  mut.reg=nr;
-}
-function mutRegion(){ const n=cur?cur.n:1; return ($("selMutReg").value==="loop"&&region)?region.slice():[0,n-1]; }
-function mutMaxChanges(){ const r=mut.reg; return Math.max(1,Math.round((r[1]-r[0]+1)*(+$("rngMutMax").value)/100)); }
-function mutSeed(){ const P=mut.P0; return {seq:P.seq.split(""),muts:[],fit:0}; }
-function mutOne(v,thr){ // one accepted change, or null
-  const r=mut.reg, cap=mutMaxChanges();
-  for(let t=0;t<200;t++){
-    const i=r[0]+Math.floor(Math.random()*(r[1]-r[0]+1)), to=BAA[Math.floor(Math.random()*20)];
-    if(to===v.seq[i]) continue;
-    const back=to===mut.P0.seq[i];
-    if(!back&&v.muts.length>=cap&&!v.muts.some(m=>m.i===i)) continue;
-    if(credScore(v.seq,i,to)<thr) continue;
-    const from=v.seq[i]; v.seq[i]=to;
-    const had=v.muts.findIndex(m=>m.i===i);
-    if(back){ if(had>=0) v.muts.splice(had,1); }
-    else if(had>=0) v.muts[had]={i,from:mut.P0.seq[i],to,gen:mut.gen+1};
-    else v.muts.push({i,from,to,gen:mut.gen+1});
-    return {i,from,to};
-  }
-  return null;
-}
-function mutStep(doPlay){
-  if(!mut.P0||!cur) return;
-  const thr=MTHR[+$("selMutStr").value], k=+$("rngMutN").value, mode=$("selMutSel").value, popN=+$("rngMutPop").value;
-  if(!mut.pop.length) mut.pop=[mutSeed()];
-  while(mut.pop.length<popN) mut.pop.push({seq:mut.pop[0].seq.slice(),muts:mut.pop[0].muts.map(m=>({...m})),fit:0});
-  mut.pop.length=popN;
-  let made=0;
-  for(const v of mut.pop){ for(let q=0;q<k;q++) if(mutOne(v,thr)) made++; v.fit=mutFit(v.seq,mode); }
-  mut.gen++;
-  mut.pop.sort((a,b)=>b.fit-a.fit);
-  const keep=Math.max(1,Math.ceil(popN/2));
-  if(mode==="drift"){ for(let i=mut.pop.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [mut.pop[i],mut.pop[j]]=[mut.pop[j],mut.pop[i]]; } }
-  const surv=mut.pop.slice(0,keep);
-  mut.pop=surv.concat(Array.from({length:popN-keep},(_,i)=>({seq:surv[i%keep].seq.slice(),muts:surv[i%keep].muts.map(m=>({...m})),fit:surv[i%keep].fit})));
-  const best=mut.pop[0], P=mut.P0;
-  mut.log.push({gen:mut.gen,n:best.muts.length,fit:best.fit,made,seq:best.seq.join(""),muts:best.muts.map(m=>({...m})),
-    txt:best.muts.slice(-3).map(m=>(AA3[m.from]||m.from)+(m.i+1)+(AA3[m.to]||m.to)).join(" ")||"none accepted"});
-  mutLoad(best,doPlay);
-}
-function mutHear(muts){
-  if(!muts||!muts.length||!cur) return;
-  const sites=muts.map(m=>m.i).sort((a,b)=>a-b);
-  const inLoop=region?sites.filter(i=>i>=region[0]&&i<=region[1]):sites;
-  if(region&&!inLoop.length){
-    $("mutHead").textContent+=" · none of these changes fall inside the looped segment, so the loop sounds the same";
-    return;
-  }
-  const i=(inLoop.length?inLoop:sites)[0];
-  if(!region) seek(startBeat[i]);
-  else if(!playing) audition(i);
-  onResidue(i); drawAll();
-}
-function mutLoad(v,doPlay){
-  const P=mut.P0, Q=Object.assign({},P);
-  Q.seq=v.seq.join(""); Q.id=P.id+"#g"+mut.gen; Q.custom=true; Q.cls="Evolved"; Q.keepReg=true; Q.base=P;
-  Q.name=P.name+" · generation "+mut.gen;
-  Q.mutSet=new Set(v.muts.map(m=>m.i));
-  Q.note="An invented variant of "+P.name+": "+v.muts.length+" change"+(v.muts.length===1?"":"s")+" after "+mut.gen+" generation"+(mut.gen===1?"":"s")+", each one kept only because the screen judged it credible. Nobody has made or folded this protein, and its shape here is the original's.";
-  mut.busy=true; load(Q,false); mut.busy=false; mut.regMsg=""; mutUI();
-  if(doPlay&&!playing) play();
-}
-function mutRun(n){
-  mutStop(); if(!mut.P0) return;
-  mut.left=n; $("btnMutRun").textContent="Stop";
-  const tick=()=>{
-    if(mut.left--<=0){ mutStop(); return; }
-    mutStep($("chkMutPlay").checked&&mut.left===n-1);
-    const wait=($("chkMutPlay").checked&&playing)?Math.max(600,(S.loop&&region?(loopEnd()-loopBegin()):Math.min(total,16))*spb()*1000):420;
-    mut.timer=setTimeout(tick,wait);
-  };
-  tick();
-}
-function mutStop(){ if(mut.timer) clearTimeout(mut.timer); mut.timer=0; mut.left=0; $("btnMutRun").textContent="Run 20 generations"; }
-function mutUI(){
-  const L=$("mutLog"); L.textContent="";
-  const r=mut.reg||[0,0];
-  $("mutHead").textContent="Region: residues "+(r[0]+1)+" to "+(r[1]+1)+" ("+(r[1]-r[0]+1)+" of "+(mut.P0?mut.P0.n:0)+") · at most "+mutMaxChanges()+" changed"+(mut.regMsg?" · "+mut.regMsg:"");
-  for(const e of mut.log.slice().reverse().slice(0,120)){
-    const b=document.createElement("button"); b.className="mgen"; b.setAttribute("aria-current",String(e.gen===mut.gen));
-    const g=document.createElement("i"); g.style.fontStyle="normal"; g.textContent="GEN "+e.gen;
-    const t=document.createElement("b"); t.textContent=e.txt;
-    const id_=document.createElement("span"); id_.textContent=Math.max(0,Math.min(100,Math.round((1-e.n/(r[1]-r[0]+1))*100)))+"% same";
-    const f=document.createElement("span"); f.textContent=e.fit.toFixed(1);
-    b.append(g,t,id_,f); b.title="Load this generation";
-    b.addEventListener("click",()=>{ mut.gen=e.gen; mutLoad({seq:e.seq.split(""),muts:e.muts},false); mutHear(e.muts); });
-    L.append(b);
-  }
-  const ml=$("mutList"); ml.textContent="";
-  const best=mut.log.length?mut.log[mut.log.length-1]:null;
-  if(!best||!best.muts.length) ml.textContent="None yet.";
-  else for(const m of best.muts){ const sp=document.createElement("span"); sp.style.color="var(--mut)"; sp.textContent=(AA3[m.from]||m.from)+" "+(m.i+1)+" → "+(AA3[m.to]||m.to); ml.append(sp); }
-}
-function mutTol(i){
-  const box=$("mutTol"); if(!mut.P0||!cur||i==null||i<0){ box.textContent=""; return; }
-  const P=mut.P0, seq=(cur.base?cur.seq:P.seq), thr=MTHR[+$("selMutStr").value], E=mutEnv(P);
-  box.textContent="";
-  if(i>=P.n){ box.textContent=""; return; }
-  const scored=BAA.split("").map(a=>({a,c:a===seq[i]?0:credScore(seq,i,a)}));
-  for(const o of scored){
-    const d=document.createElement("div"); d.className="tol"+(o.a===seq[i]?" now":(o.c>=thr?" ok":""));
-    const b=document.createElement("b"); b.textContent=o.a; const t=document.createElement("i"); t.textContent=o.a===seq[i]?"now":o.c.toFixed(1);
-    d.append(b,t); d.title=(AA3[o.a]||o.a)+(o.a===seq[i]?" is there now":(o.c>=thr?" would pass":" would be rejected"))+" (score "+o.c.toFixed(2)+")";
-    box.append(d);
-  }
-  const b_=profBits(i,seq[i]);
-  $("mutTolMsg").textContent="Residue "+(i+1)+" "+(AA3[seq[i]]||seq[i])+" · "+(P.ss[i]==="H"?"helix":P.ss[i]==="E"?"strand":"loop")+" · "+(E.bur[i]>=24?"deeply buried":E.bur[i]>=16?"partly buried":"on the surface")+(E.ds[i]>=0?" · pairs with Cys "+(E.ds[i]+1):"")+(b_==null?" · no family profile":" · relatives agree here"+(b_>1?" strongly":""));
-}
-function mutTargets(F){
-  const sel=$("selMutTgt"), P=mut.P0; sel.textContent=""; mut.tgt=null;
-  F.nodes.forEach((n,i)=>{ if(n.t&&n.acc!==P.id) sel.add(new Option(n.nm+" · "+n.org,String(i))); });
-  if(sel.options.length) mutPickTarget(F,+sel.value);
-  sel.onchange=()=>mutPickTarget(F,+sel.value);
-}
-function mutPickTarget(F,i){
-  const nd=F.nodes[i], P=mut.P0; if(!nd||!P.col) return;
-  const col=b64(nd.col,Uint16Array), inv=new Map(); col.forEach((c,k)=>inv.set(c,k));
-  mut.tgt={seq:nd.seq,name:nd.nm,map:P.col.map(c=>inv.has(c)?inv.get(c):-1)};
-}
-function mutSync(){
-  if(mut.busy||!cur) return;
-  const base=cur.base||cur, fresh=base!==mut.P0;
-  if(fresh){ mutStop(); mut.P0=base; mut.pop=[]; mut.gen=0; mut.log=[]; mut.prof=null; mut.tgt=null; }
-  if(fresh) mut.reg=mutRegion(); else mutRegionSet();
-  const P=mut.P0, key=P.fam||(AT&&AT.famOf?AT.famOf[P.id]:null);
-  $("mutProf").textContent=key?"Loading the family profile…":"No family tree for this protein, so changes are judged by chemistry and by the structure around each position.";
-  mutUI(); mutTol(mutFocus());
-  if(!key||typeof needFam!=="function") return;
-  needFam(key).then(F=>{
-    if(mut.P0!==P) return;
-    if(!P.col){ const k=F.nodes.findIndex(n=>n.t&&n.acc===P.id); if(k>=0){ P.col=Array.from(b64(F.nodes[k].col,Uint16Array)); P.fam=F.key; } }
-    if(!P.col){ $("mutProf").textContent="This protein is not a member of the tree for "+F.title+", so changes are judged by chemistry and structure only."; return; }
-    if(!mutProfs[F.key]){ const cnt=new Float32Array(F.ncol*20); let m=0;
-      for(const nd of F.nodes){ if(!nd.t) continue; const col=b64(nd.col,Uint16Array); m++;
-        for(let k=0;k<col.length;k++){ const a=bIdx[nd.seq[k]]; if(a!=null) cnt[col[k]*20+a]++; } }
-      mutProfs[F.key]={cnt,m,title:F.title}; }
-    mut.prof=mutProfs[F.key];
-    $("mutProf").textContent="Family profile: "+F.title+", "+mut.prof.m+" relatives.";
-    mutTargets(F); mutTol(mutFocus()); mutUI();
-  }).catch(()=>{ $("mutProf").textContent="The family file could not be loaded; changes are judged by chemistry and structure only."; });
-}
-function initMut(){
-  on("rngMutN","input",e=>$("outMutN").textContent=e.target.value);
-  on("rngMutPop","input",e=>$("outMutPop").textContent=e.target.value);
-  on("rngMutMax","input",e=>{ $("outMutMax").textContent=e.target.value+"%"; mutUI(); });
-  on("selMutReg","change",()=>{ mutRegionSet(); mutUI(); });
-  on("selMutStr","change",()=>mutTol(mutFocus()));
-  on("selMutSel","change",e=>{ $("mutTgtWrap").hidden=e.target.value!=="dir"; });
-  on("btnMutStep","click",()=>{ mutStop(); mut.reg=mutRegion(); mutStep($("chkMutPlay").checked); });
-  on("btnMutRun","click",()=>{ if(mut.timer){ mutStop(); return; } mut.reg=mutRegion(); mutRun(20); });
-  on("btnMutReset","click",()=>{ mutStop(); const P=mut.P0, r=region?region.slice():null; mut.pop=[]; mut.gen=0; mut.log=[]; if(P){ mut.busy=true; P.keepReg=true; load(P,false); P.keepReg=false; mut.busy=false; if(r&&!region) setRegion(r[0],r[1]); } mutUI(); mutTol(mutFocus()); });
-  on("btnMutKeep","click",()=>{
-    if(!cur||!cur.base){ $("mutProf").textContent="Run a generation first, then this keeps the variant in your library."; return; }
-    const Q=Object.assign({},cur); Q.id=cur.base.id+"-evolved-"+Date.now().toString(36); Q.cls="Yours"; Q.keepReg=false; Q.base=null;
-    Q.name=cur.base.name+" (evolved, "+cur.mutSet.size+" changes)";
-    LIB.push(Q); S.cls="Yours"; buildAtlas(); $("mutProf").textContent="Kept as “"+Q.name+"” in Your proteins, in the fold library.";
-  });
-  $("mutTgtWrap").hidden=true;
-}
-/* ---------- when there is no family tree: a ladder of look-alike shapes ---------- */
-function shapeTree(){ // cluster the loaded protein's island by shape similarity alone
-  if(!AT||typeof spWhich!=="function") return null;
-  const k=spWhich(); if(k<0) return null; const a=AT.p[k]; if(a.cl<0) return null;
-  let mem=[]; for(let i=0;i<AT.p.length;i++) if(AT.p[i].cl===a.cl) mem.push(i);
-  if(mem.length<3) return null;
-  if(mem.length>36){ const tm=new Map((a.nb||[]).map(([j,t])=>[j,t]));
-    mem.sort((x,y)=>(tm.get(y)||0)-(tm.get(x)||0)); mem=mem.slice(0,36); if(mem.indexOf(k)<0) mem[mem.length-1]=k; }
-  const n=mem.length, ix=new Map(mem.map((m,i)=>[m,i])), M=Array.from({length:n},()=>new Float32Array(n).fill(0.3));
-  for(let i=0;i<n;i++){ M[i][i]=1; for(const [j,t] of (AT.p[mem[i]].nb||[])){ const q=ix.get(j); if(q!=null&&q!==i){ M[i][q]=Math.max(M[i][q],t); M[q][i]=M[i][q]; } } }
-  const N=mem.map((m,i)=>({t:1,k:m,nm:AT.p[m].name,org:AT.p[m].org,lin:AT.p[m].lin,kids:[],h:0}));
-  let live=N.map((_,i)=>i), cls=N.map((_,i)=>[i]);
-  while(live.length>1){
-    let bi=0,bj=1,bs=-1;
-    for(let x=0;x<live.length;x++) for(let y=x+1;y<live.length;y++){
-      let m=0; for(const p1 of cls[live[x]]) for(const p2 of cls[live[y]]) if(M[p1][p2]>m) m=M[p1][p2];
-      if(m>bs){ bs=m; bi=x; bj=y; } }
-    const A=live[bi],B=live[bj];
-    N.push({t:0,kids:[A,B],h:Math.max(1-bs,Math.max(N[A].h,N[B].h)+0.001),tm:bs,nd:cls[A].length+cls[B].length});
-    cls.push(cls[A].concat(cls[B])); const id=N.length-1;
-    live=live.filter((_,i)=>i!==bi&&i!==bj); live.push(id);
-  }
-  const root=live[0], out=[], map=new Map(); (function walk(i,p){ const q=out.length; map.set(i,q); const o=Object.assign({},N[i]); o.p=p; out.push(o); for(const c of N[i].kids) walk(c,q); })(root,-1);
-  for(const o of out) o.kids=o.kids.map(c=>map.get(c));
-  return {nodes:out,n,here:out.findIndex(o=>o.t&&o.k===k),group:a.cm||""};
-}
-function shapeShow(T){
-  const cv=$("evoTree"), N=T.nodes, tips=N.filter(o=>o.t).length, H=Math.max(240,tips*19+26); cv.style.height=H+"px";
-  const [g,w,h]=fit(cv); g.clearRect(0,0,w,h); evo.F=null; evo.pts=[];
-  const y=new Float32Array(N.length); let q=0;
-  for(let i=N.length-1;i>=0;i--) if(N[i].t) ; // tips are placed in drawing order below
-  const order=[]; (function walk(i){ if(N[i].t){ order.push(i); return; } for(const c of N[i].kids) walk(c); })(0);
-  order.forEach((i,r)=>{ y[i]=14+r*19+6; });
-  for(let i=N.length-1;i>=0;i--) if(!N[i].t){ let sm=0; for(const c of N[i].kids) sm+=y[c]; y[i]=sm/N[i].kids.length; }
-  const ht=new Float32Array(N.length); for(let i=N.length-1;i>0;i--) if(ht[N[i].p]<ht[i]+1) ht[N[i].p]=ht[i]+1;
-  const maxd=ht[0], X0=14, X1=w*0.5, X=d=>X0+d/(maxd||1)*(X1-X0);
-  const depth=N.map((o,i)=>maxd-ht[i]);
-  const path=new Set(); { let i=T.here; while(i>=0){ path.add(i); i=N[i].p; } }
-  N.forEach((o,i)=>{ if(o.p<0) return; const on=path.has(i)&&path.has(o.p);
-    g.strokeStyle=on?css("--accent"):"#555555"; g.lineWidth=on?2.4:1.2;
-    g.beginPath(); g.moveTo(X(depth[o.p]),y[o.p]); g.lineTo(X(depth[o.p]),y[i]); g.lineTo(X(depth[i]),y[i]); g.stroke(); });
-  g.font="11px "+css("--mono");
-  N.forEach((o,i)=>{ const x=X(depth[i]); evo.pts.push({x,y:y[i],i,shape:1});
-    if(o.t){ g.fillStyle=LINCOL[o.lin]||"#9ad0c2"; g.beginPath(); g.arc(x,y[i],4.5,0,7); g.fill();
-      g.strokeStyle="#333333"; g.setLineDash([2,3]); g.lineWidth=1; g.beginPath(); g.moveTo(x+7,y[i]); g.lineTo(X1+6,y[i]); g.stroke(); g.setLineDash([]);
-      g.fillStyle=i===T.here?css("--accent"):css("--ink"); g.font=(i===T.here?"600 ":"")+"12px "+css("--body");
-      let t=o.nm+" · "+o.org; const full=t, mw=w-X1-18; while(g.measureText(t).width>mw&&t.length>8) t=t.slice(0,-2); if(t.length<full.length) t=t.slice(0,-1)+"…"; g.fillText(t,X1+12,y[i]+4); }
-    else { g.fillStyle="#b0b0b0"; g.beginPath(); g.arc(x,y[i],3.2,0,7); g.fill();
-      if(o.tm!=null&&X1-x>40){ g.font="10.5px "+css("--mono"); g.fillStyle=css("--mute"); g.fillText("TM "+o.tm.toFixed(2),x+6,y[i]-5); } }
-    if(i===T.here){ g.strokeStyle="#fff"; g.lineWidth=2; g.beginPath(); g.arc(x,y[i],7.5,0,7); g.stroke(); } });
-  evo.shape=T;
-  const I=$("evoInfo"); I.textContent="";
-  const h3=document.createElement("h3"); h3.textContent="Look-alikes, not relatives";
-  const p1=document.createElement("div"); p1.className="mute"; p1.textContent=cur.name+" has no family tree, so this shows the "+T.n+" proteins whose shape matches it, grouped by how similar their shapes are. The branching points are not ancestors: nothing here says which came first. "+(T.group||"");
-  const p2=document.createElement("div"); p2.className="mute small"; p2.textContent="Click any name to load and play it.";
-  I.append(h3,p1,p2);
-}
-function shapeClick(ev){
-  const T=evo.shape; if(!T||!evo.pts.length) return false;
-  const r=$("evoTree").getBoundingClientRect(), mx=ev.clientX-r.left, my=ev.clientY-r.top;
-  let best=null,bd=1e9; for(const p of evo.pts){ const d=(p.x-mx)**2+(p.y-my)**2; if(d<bd){bd=d;best=p;} }
-  if(!best||bd>900) return false; const o=T.nodes[best.i]; if(!o.t) return false;
-  spSelect(o.k,true); return true;
-}
-function initEvo(){
-  if(!AT||!AT.fams){ $("evoSec").hidden=true; return; }
-  const sel=$("selFam"); const og1=document.createElement("optgroup"),og2=document.createElement("optgroup"); og1.label="Well-known families"; og2.label="Largest families in the atlas";
-  for(const f of AT.fams) (f.show?og1:og2).append(new Option(f.title+" ("+f.n+")",f.key)); sel.append(og1,og2);
-  sel.addEventListener("change",()=>{ if(sel.value) needFam(sel.value).then(F=>{evo.walk++;evoShow(F,cur&&cur.fam===F.key?cur.famNode:-1);$("evoMsg").textContent="";}).catch(()=>{$("evoMsg").textContent="That tree file could not be loaded.";}); });
-  $("evoTree").addEventListener("click",e=>{ if(evo.shape&&shapeClick(e)) return; if(!evo.F) return; const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top; let best=-1,bd=12; for(const q of evo.pts){ const d=q.tip&&x>q.x?Math.abs(q.y-y)+0.5:Math.hypot(q.x-x,q.y-y); if(d<bd){bd=d;best=q.i;} } if(best>=0){ audio(); evoLoad(best); } });
-  $("btnEvoUp").addEventListener("click",()=>{ if(evo.F&&evo.node>=0&&evo.F.nodes[evo.node].p>=0){ audio(); evoLoad(evo.F.nodes[evo.node].p); } else $("evoMsg").textContent="Select a protein or ancestor in the tree first."; });
-  $("btnEvoWalk").addEventListener("click",()=>{
-    if(!evo.F||evo.node<0){ $("evoMsg").textContent="Select a protein in the tree first."; return; }
-    audio(); ctx.resume(); const steps=evoPath(evo.node).reverse(), token=++evo.walk; let k=0;
-    const next=()=>{ if(token!==evo.walk) return; if(k>=steps.length){ $("evoMsg").textContent="Arrived."; return; } $("evoMsg").textContent="Step "+(k+1)+" of "+steps.length; evoLoad(steps[k++],true); if(!playing) play();
-      const beats=S.loop&&region?loopEnd()-loopBegin():Math.min(total,16); setTimeout(next,Math.max(1500,beats*spb()*1000)); };
-    next();
-  });
-  addEventListener("resize",()=>{ if(evo.F) evoShow(evo.F,evo.node); });
-}
+
 
 /* ---------- loading ---------- */
-function load(id,autoplay){
-  const P=(id&&typeof id==="object")?id:(LIB.find(p=>p.id===id)||LIB[0]); if(!P) return;
-  const was=playing, prev=cur, prevRegion=region&&prev&&prev!==P&&(S.keepLoop!==false||(P&&P.keepReg))?region.slice():null;
-  cur=P; S.id=P.id; pos=0; lastRes=-1; viewStart=0; region=null; $("btnLoopClear").hidden=true; $("btnLoopSeg").textContent="Loop this segment";
-  $("nowName").textContent=P.name; $("nowTag").textContent=P.cls+" · "+P.n+" aa"+(P.org?" · "+P.org:"");
-  const a=$("nowLink"); if(P.custom){a.hidden=true;}else{a.hidden=false;a.href="https://alphafold.ebi.ac.uk/entry/"+encodeURIComponent(P.id);a.textContent="AF-"+P.id+"-F1 in AlphaFold DB";}
-  $("note").textContent=P.note||"";
-  clearCmp(); rank=null; $("cmpList").textContent=""; $("rankMsg").textContent="Rank every protein to fill this map. Click a dot or a row to compare."; fillCmp(); if(typeof cmpNear==="function"&&!$("cmpSec").classList.contains("tabhide")) setTimeout(cmpNear,0);
-  compose(); build3d(); showStats();
-  if(prevRegion&&P.keepReg){ setRegion(prevRegion[0],prevRegion[1]); }
-  else if(prevRegion){ const m=carryLoop(prev,P,prevRegion); if(m){ setRegion(m[0],m[1]); $("loopInfo").textContent+=" · same segment as "+(prevRegion[0]+1)+" to "+(prevRegion[1]+1)+" in "+prev.name; } else { loopUI(); $("loopInfo").textContent+=" · the looped segment has no match in this protein, so the loop was cleared"; } }
-  onResidue(resAt(pos)); buildAtlas(); drawRank(); spSync(); evoSync(); mutSync(); drawScatter(); drawAll(); if(typeof cueUI==="function"){ cueUI(); favUI(); }
-  if(was&&autoplay){ play(); }
-}
-function carryLoop(A,B,reg){ // find in B the stretch that matches residues reg[0]..reg[1] of A
-  let map=null;
-  if(A.fam&&A.fam===B.fam&&A.col&&B.col){ const inv=new Map(); B.col.forEach((c,j)=>inv.set(c,j)); map=A.col.map(c=>inv.has(c)?inv.get(c):-1); }
-  else { const r=alignFolds(A,B); if(r.tm<0.35) return null; map=r.a2b; }
-  const hit=[]; for(let i=reg[0];i<=reg[1]&&i<map.length;i++) if(map[i]>=0) hit.push(map[i]);
-  if(hit.length<Math.max(2,(reg[1]-reg[0]+1)*0.4)) return null;
-  return [Math.min(...hit),Math.max(...hit)];
-}
-const T3={ALA:"A",ARG:"R",ASN:"N",ASP:"D",CYS:"C",GLN:"Q",GLU:"E",GLY:"G",HIS:"H",ILE:"I",LEU:"L",LYS:"K",MET:"M",PHE:"F",PRO:"P",SER:"S",THR:"T",TRP:"W",TYR:"Y",VAL:"V",MSE:"M"};
-function parseStructure(text){
-  const res=[]; let curKey=null,rec=null,chain0=null;
-  const add=(chain,num,rn,an,x,y,z,b)=>{
-    if(chain0===null) chain0=chain; if(chain!==chain0) return;
-    const key=chain+"|"+num; if(key!==curKey){rec={aa:T3[rn]||"X"};res.push(rec);curKey=key;}
-    if(an==="CA"){rec.CA=[x,y,z];rec.b=b;} else if(an==="CB") rec.CB=[x,y,z];
-  };
-  if(/_atom_site\./.test(text)){
-    const lines=text.split(/\r?\n/); let cols=[],inLoop=false;
-    for(const ln of lines){
-      if(ln.startsWith("_atom_site.")){cols.push(ln.trim().slice(11));inLoop=true;continue;}
-      if(inLoop){
-        if(!(ln.startsWith("ATOM")||ln.startsWith("HETATM"))){ if(ln.startsWith("#")||ln.startsWith("loop_")||ln.startsWith("_")) {if(res.length)break; else {inLoop=false;cols=[];}} continue; }
-        if(ln.startsWith("HETATM")) continue;
-        const f=ln.trim().split(/\s+/), g=n=>f[cols.indexOf(n)];
-        const an=(g("label_atom_id")||"").replace(/"/g,""); if(an!=="CA"&&an!=="CB") continue;
-        add(g("label_asym_id"),g("label_seq_id"),g("label_comp_id"),an,+g("Cartn_x"),+g("Cartn_y"),+g("Cartn_z"),+g("B_iso_or_equiv"));
-      }
-    }
-  }else{
-    for(const ln of text.split(/\r?\n/)){
-      if(ln.startsWith("ENDMDL")) break; if(!ln.startsWith("ATOM")) continue;
-      const an=ln.slice(12,16).trim(); if(an!=="CA"&&an!=="CB") continue; const alt=ln[16]; if(alt!==" "&&alt!=="A") continue;
-      add(ln[21],ln.slice(22,27),ln.slice(17,20),an,+ln.slice(30,38),+ln.slice(38,46),+ln.slice(46,54),+ln.slice(60,66));
-    }
-  }
-  const ok=res.filter(r=>r.CA&&r.CA.every(Number.isFinite));
-  return ok;
-}
-function addCustom(name,text){
-  const r=parseStructure(text);
-  if(r.length<8) throw new Error("No protein chain with at least 8 residues was found in that file.");
-  if(r.length>2700) throw new Error("That chain has "+r.length+" residues. Chains up to 2700 are supported.");
-  const m=name.match(/AF-([A-Z0-9]+)-F/i), id=m?m[1].toUpperCase():"file:"+name;
-  const bs=r.map(x=>x.b), looks=bs.every(b=>b>=0&&b<=100);
-  const P=prep({id,name:m?"AF-"+m[1].toUpperCase():name.replace(/\.[^.]+$/,""),cls:"Yours",custom:!m,org:"",
-    note:looks?"Loaded from your file. The B-factor column is read as AlphaFold pLDDT.":"Loaded from your file. It has no pLDDT values, so every residue is treated as ordered.",
-    seq:r.map(x=>x.aa).join(""),plddt:r.map(x=>looks?Math.round(x.b):100),ca:r.flatMap(x=>x.CA.map(v=>v*10)),cb:r.flatMap(x=>(x.CB||x.CA).map(v=>v*10))});
-  LIB=LIB.filter(p=>p.id!==P.id); LIB.push(P); S.cls="Yours"; load(P.id,true);
-}
+
 
 /* ---------- MIDI export (zipped, because .mid cannot be saved directly here) ---------- */
 function midiBytes(){
@@ -2441,7 +1557,7 @@ function midiBytes(){
   const trk=d=>[0x4d,0x54,0x72,0x6b,...u32(d.length),...d], us=Math.round(6e7/S.tempo);
   const name=s=>{const b=[...new TextEncoder().encode(s)];return [0,0xff,3,...vlq(b.length),...b];};
   const tracks=[trk([...name(cur.name),0,0xff,0x51,3,us>>16&255,us>>8&255,us&255,0,0xff,0x2f,0])];
-  const prog=[12,89,32,14,0], nm=["Melody: residues","Chords: contacts","Bass: secondary structure","Second protein"+(cmp?": "+cmp.B.name:""),"Drums"];
+  const prog=[12,89,32,14,0], nm=["Melody","Chords: neighbours","Bass","Second piece"+(cmp?": "+cmp.B.name:""),"Drums"];
   for(let tr=0;tr<5;tr++){ const ch=tr===4?9:tr;
     const ev=[]; for(const e of events) if(e.tr===tr){const a=Math.max(0,Math.round(e.b*PPQ)),z=Math.max(a+1,Math.round((e.b+e.d)*PPQ));ev.push([a,1,e.p,Math.max(1,Math.min(127,Math.round(e.v*127*(tr===0?1:1.3))))],[z,0,e.p,0]);}
     if(!ev.length) continue; ev.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
@@ -2492,7 +1608,7 @@ function buildMixer(){
     mixRow(box,"Reverb send",0,1,0.01,t.rev,pct,v=>{t.rev=v;applyMix();});
     box.append(document.createElement("hr"));
     if(k===4){
-      mixSel(box,"Pattern",[["fold","Fold groove"],["hydro","Hydrophobic pulse"],["off","Off"]],M.drums,v=>{M.drums=v;recompose();});
+      mixSel(box,"Pattern",[["fold","Structure groove"],["hydro","Colour pulse"],["off","Off"]],M.drums,v=>{M.drums=v;recompose();});
       mixRow(box,"Density",0.1,1,0.01,M.density,pct,v=>{M.density=v;recompose();});
     }else{
       mixSel(box,"Preset",[["","Custom"],...Object.keys(PRESETS).map(p=>[p,p])],t.preset||"",v=>{ if(v){Object.assign(t,PRESETS[v]);t.preset=v;buildMixer();} });
@@ -2520,33 +1636,30 @@ function buildMixer(){
 
 /* ---------- explainers ---------- */
 const HELP={
-  selRate:"How much of a beat one residue takes. Quarter note is one residue per beat of Ableton\'s tempo; eighth is two, sixteenth four. The shape of the rhythm is unchanged \u2014 helices stay shorter than strands \u2014 it is the whole score that speeds up or slows down against the beat, so it stays in time with Ableton either way. Triplet values divide the beat in three.",
+  selRate:"How much of a beat one step takes. Eighth is two steps per beat, sixteenth four. The shape of the rhythm is unchanged: the whole score speeds up or slows down against the beat, so it stays in time with Ableton. Triplet values divide the beat in three.",
   btnSilent:"Switches this app\'s own synth off while the MIDI keeps flowing, so the sound comes from Ableton\'s instruments alone. Switch it back on to hear the app. The setting is remembered. To send the app\'s own sound into Ableton you need a virtual audio device such as BlackHole.",
   btnAbleton:"Hands control to Ableton in one press: this app finds your MIDI port, listens there for Live's play, stop, tempo and position, and sends its notes back down the same cable. It remembers the port for next time. The panel shows the two switches to turn on in Live.",
-  btnCueSave:"Stores what is playing now \u2014 the protein, the looped segment and the sound settings \u2014 in the first free cue. Press a cue's number to go straight back to it, press 1 to 8 on the keyboard, or shift and a number to save into that slot.",
-  btnFav:"Keeps this protein in your favourites, listed at the top of the fold library. They stay in this browser.",
-  selMutReg:"Which part of the protein may change. The looped segment is the stretch you are looping now, so you hear the same bars evolve.",
-  rngMutN:"How many changes are attempted in each variant each generation. More means faster drift and a rougher result.",
-  selMutStr:"How credible a change must be to be accepted. Strict settings mostly allow what the protein's relatives already carry at that position; loose settings allow anything chemistry tolerates.",
-  selMutSel:"What decides which variants survive. Purifying keeps the ones that still look like a working member of the family. Neutral drift keeps them at random, so the melody wanders. Toward a relative pushes the segment to become another member of the family. Musical ignores biology and favours smoother melodies: artificial selection, your hand on the lever.",
-  selMutTgt:"The relative the segment is being pushed toward.",
-  rngMutPop:"How many variants evolve side by side. The best half survive each generation and are copied.",
-  rngMutMax:"The most of the region that may end up changed, as a share of its residues. A change back to the original residue is always allowed.",
-  chkMutPlay:"Plays the loop once for each generation, so you hear the melody move.",
-  btnMutKeep:"Saves the variant you are hearing into Your proteins in the fold library, so you can compare it with the original.",
-  chkLoop:"Repeats playback instead of stopping at the end. With no loop range set, the whole protein repeats.",
-  btnLoopSeg:"Loops only the piece of structure that is playing right now: one helix, one strand, one loop between them, or one disordered stretch.",
-  selScale:"The set of notes the 20 amino acids are spread over. Pentatonic scales always sound consonant; chromatic uses every semitone and sounds the most tense.",
+  btnCueSave:"Stores the looped stretch of this piece in the first free cue. Press its number to go straight back to it, press 1 to 8 on the keyboard, or shift and a number to save into that slot.",
+  btnFav:"Keeps this piece in your favourites, listed at the top of the library. They stay in this browser.",
+  selMutReg:"Which part may be swapped. Gravity, scattering and orbit changes always act on the whole piece.",
+  rngMutN:"How much changes in each step.",
+  selMutStr:"How hard the push is. For swaps, how loosely the stand-in may match.",
+  selMutSel:"What is done to the piece at each step.",
+  chkMutPlay:"Plays the piece once for each step, so you hear it change.",
+  btnMutKeep:"Saves the version you are hearing into Yours in the library, so you can compare it with the real one.",
+  chkLoop:"Repeats playback instead of stopping at the end. With no loop range set, the whole piece repeats.",
+  btnLoopSeg:"Loops only the stretch playing right now: one knot or filament, or for planets one orbit of the outermost planet.",
+  selScale:"The set of notes the 20 steps are spread over. Pentatonic scales always sound consonant; chromatic uses every semitone and keeps orbital ratios closest to true.",
   selRoot:"The key: the note the scale starts on. It moves everything up or down without changing the pattern.",
-  selOrder:"Decides which amino acid gets a low note and which a high one. With hydrophobicity, greasy residues that hide inside the protein are high and charged surface residues are low.",
-  rngTempo:"Beats per minute. Each residue lasts between half a beat and one beat.",
-  rngCut:"Two residues count as touching when they are closer than this in the folded protein. A larger distance gives more and bigger chords.",
-  rngSep:"Residues next to each other along the chain always touch, which says nothing about the fold. This ignores partners closer than this many positions along the chain, so chords come only from the folding.",
-  selVoices:"The most notes a chord may hold. Each note is one residue touching the residue being played; the closest ones are chosen first.",
+  selOrder:"What decides whether something sounds low or high. For planets, true ratios turns the real ratio between two orbits into a musical interval.",
+  rngTempo:"Beats per minute.",
+  rngCut:"How close two galaxies must be to sound together, or how nearly in line two planets must be. The value shown is the real distance or angle. Larger gives more and bigger chords.",
+  rngSep:"Things next to each other in the score are usually close anyway. This ignores partners nearer than this many steps, so chords come from the structure and not from the order.",
+  selVoices:"The most notes a chord may hold. The closest ones are chosen first.",
   rngVol:"Volume of the built-in sound. It does not change what is sent over MIDI.",
-  chkRhythm:"On: note length depends on the local structure. Residues in a helix (a spiral) are short and quick, residues in a strand (a flat, stretched stretch that pairs with others into a sheet) are long, and residues in the loops between are in between. Off: every residue lasts the same half beat, like a steady sequencer.",
-  chkBass:"On: every helix holds one long low note on the home note of the scale, and every strand holds the fifth above it. So helix-rich and sheet-rich proteins get different bass lines. Off: no bass.",
-  chkWander:"Some stretches of a protein have no fixed shape, and AlphaFold marks them with low confidence. On: those stretches play with loose timing, a slightly drifting pitch and more reverb, so you hear that the chain is floppy there. Off: they play like everything else.",
+  chkRhythm:"On: for galaxies, dense knots run in short notes and filaments in long ones. For planets, the gaps between notes are the real gaps between crossings. Off: every step lasts the same.",
+  chkBass:"On: for galaxies, each knot holds the home note and each filament the fifth. For planets, each orbit of the outermost planet holds one long note.",
+  chkWander:"On: lonely galaxies and strongly eccentric planets play with loose timing, a drifting pitch and more reverb. Off: they play like everything else.",
   btnMidiOut:"Asks the browser for access to MIDI ports so the notes can go to other software, such as Ableton Live.",
   selMidi:"The MIDI port the notes go to. On a Mac, use an IAC Driver bus to reach Ableton on the same computer, or a Network Session to reach another computer.",
   chkMidiMute:"Silences the built-in synths while still sending MIDI, for when Ableton makes all the sound.",
@@ -2554,33 +1667,34 @@ const HELP={
   selMidiIn:"Makes Ableton the conductor. Pick the port Ableton sends its clock to, and this app starts, stops and keeps tempo with Ableton's transport, like a plugin. Use a different port from the one the notes go out on.",
   selAudioOut:"Sends the built-in synths to a chosen audio device. Pick a virtual device such as BlackHole and record it on an audio track in Ableton to get the sound exactly as you hear it here.",
   btnAudioOut:"Browsers hide device names until you allow audio access once. This asks for that, then lists the outputs.",
-  selColor:"What the colours on the 3D model mean: the kind of local structure, how confident AlphaFold is in each residue, or the pitch each residue plays.",
+  selColor:"What the colours mean. Real colour is measured starlight for galaxies and temperature for planets. Difference shows how unlike the pinned one each of them is, from green for alike to red for very different.",
   chkSpin:"Slowly rotates the model. Turn it off to hold a viewpoint.",
-  btnSweep:"Moves a flat plane through the protein from left to right as you see it. Each residue plays when the plane cuts it, so the order follows position in space, not position along the chain.",
-  rngPlane:"Drag the cutting plane by hand and play the residues it passes.",
-  chkTouch:"On: hovering over the 3D model plays the residue under the pointer and moves the music there.",
-  numLoopA:"The first and last residue of the loop, counted from the start of the chain.",
-  btnLoopIn:"Sets the start or end of the loop at the residue playing now.",
-  btnLoopPrev:"Moves the loop to the previous or next piece of structure along the chain.",
+  btnSweep:"Moves a flat plane through the view from left to right. Each note plays when the plane reaches it, so the order follows position in space.",
+  rngPlane:"Drag the cutting plane by hand and play what it passes.",
+  chkTouch:"On: hovering over the 3D view plays what is under the pointer and moves the music there.",
+  numLoopA:"The first and last step of the loop.",
+  btnLoopIn:"Sets the start or end of the loop at the step playing now.",
+  btnLoopPrev:"Moves the loop to the previous or next stretch of structure.",
   btnLoopHalf:"Halves or doubles the loop length, keeping its start.",
-  chkSnap:"Residues have different lengths, so a loop is often an odd number of beats. On: silence is added at the end to fill a whole bar of four beats, which keeps it lined up with Ableton's clips.",
-  chkKeepLoop:"On: when you switch to another protein while a loop is set, the app finds the same piece of structure in the new protein and loops that. Within a family tree it uses the family alignment; otherwise it superposes the two shapes. If there is no match, the loop is cleared.",
-  selSpColor:"What the colours of the points mean. Lineage is the branch of life the protein comes from. Where the family occurs shows whether its relatives are found in one branch only or all across life.",
-  txtSp:"Shows only proteins whose name or species contains this text.",
+  chkSnap:"Steps have different lengths, so a loop is often an odd number of beats. On: silence is added at the end to fill a whole bar of four beats, which keeps it lined up with Ableton's clips.",
+  chkKeepLoop:"On: when you switch to another piece while a loop is set, the app finds the stretch most like it in the new piece and loops that. If there is no match, the loop is cleared.",
+  selSpColor:"What the colours of the points mean. Pick Difference, then pin something, to see the whole catalogue by how unlike it is.",
+  txtSp:"Shows only those whose name contains this text.",
   chkSpSpin:"Slowly rotates the map.",
-  chkSpGrp:"Hides every protein that has no similar shape in the atlas. What remains are the groups of look-alikes, which sit together as islands. Colour by Fold cluster to tell them apart.",
-  chkSpOwn:"Shows only proteins whose family is found almost only (95% or more) in one branch of life, according to all sequences in UniProt.",
-  chkSpNovel:"Of those, shows only proteins with no similar 3D shape in any other branch among the sampled proteins: candidates for a shape invented in that branch.",
-  chkSpOut:"Shows only proteins whose mix of amino acids is unusual compared with others of the same helix and sheet content.",
-  selCmp:"The second protein to superpose on the loaded one.",
-  btnRank:"Compares the loaded protein with each of the 61 hand-picked proteins and plots shape similarity against sequence similarity.",
-  chkGhostB:"Draws the second protein in white, laid over the first so matching parts overlap.",
-  chkDuet:"Plays the second protein as a bell on top. At each position it plays the amino acid the second protein has at the matching place in space: the same note when they agree, a different one when they differ.",
-  chkEvoWalk:"On: stepping through the tree waits for the current loop pass or protein to finish before moving to the next node, so the changes land on the beat.",
-  selFam:"Pick a protein family to see how its members are related. Well-known families were assembled by hand; the others are the largest families in the atlas.",
-  btnEvoUp:"Loads the ancestor one branching point older than what is playing now.",
-  btnEvoWalk:"Plays the chain of ancestors in order, from the oldest one down to the selected protein, one step per loop pass. Set a loop first to hear one stretch change through time.",
-  btnFull:"Fills the screen with the app. Press Escape to leave."
+  selCmp:"The second piece to set beside the loaded one.",
+  btnRank:"Compares the loaded piece with every hand-picked one in this world.",
+  chkGhostB:"Draws the second piece to the right of the first.",
+  chkDuet:"Plays the matching step of the second piece as a bell on top.",
+  selFam:"By distance, neighbours are joined first. By likeness, galaxies of the same kind are.",
+  btnEvoUp:"Plays the next larger branch around what is playing now.",
+  btnEvoWalk:"Plays ever larger branches in order, or for planets, systems less and less like this one.",
+  btnFull:"Fills the screen with the app. Press Escape to leave.",
+  selSpLay:"Likeness puts similar things together. Real position puts them where they are in the universe.",
+  chkDuel:"Shows the pinned one beside the one playing now, at the same scale, with how alike they are.",
+  btnPin:"Keeps the one playing now as the reference that everything else is compared with.",
+  chkPhoto:"Loads real sky survey photos from the CDS archive in Strasbourg while you are online. Off: drawings only.",
+  selWalk:"What surrounds it: its neighbours in space, or its planetary system. What it is most like: similar ones from anywhere.",
+  chkTrue:"Off: both are drawn the same size. On: the second is drawn at its true size next to the first."
 };
 const HELPROW={
   "Out":"Where this voice goes: the built-in synth, the MIDI port, or both.",
@@ -2599,7 +1713,7 @@ const HELPROW={
   "Decay":"How long it takes to fall from the peak to the held level.",
   "Sustain":"The level a note holds while it lasts. Zero makes plucked sounds.",
   "Release":"How long a note rings after it ends.",
-  "Pattern":"How drum hits are chosen from the protein. Fold groove uses burial and structure; Hydrophobic pulse uses greasy and charged residues.",
+  "Pattern":"How drum hits are chosen. Structure groove follows crowding and structure, or the orbits; Colour pulse follows red and blue galaxies, or large and small planets.",
   "Density":"Thins out the drum hits.",
   "Amount":"Adds distortion to the whole mix.",
   "Mix":"How much chorus (a shimmering doubling) is added.",
@@ -2667,7 +1781,6 @@ async function fillAudioOuts(ask){
 function fillControls(){
   for(const k in SCALES) $("selScale").add(new Option(k,k));
   NOTE.forEach((n,i)=>$("selRoot").add(new Option(n,i)));
-  for(const k in ORDERS) $("selOrder").add(new Option(k,k));
   for(const [v,t] of RATES) $("selRate").add(new Option(t,v));
   syncControls();
 }
@@ -2675,7 +1788,7 @@ function syncControls(){
   $("selScale").value=S.scale;$("selRoot").value=S.root;$("selOrder").value=S.order;$("selRate").value=String(rate());$("selVoices").value=S.voices;$("selColor").value=S.color;
   $("rngTempo").value=S.tempo;$("rngCut").value=S.cut;$("rngSep").value=S.sep;$("rngVol").value=S.vol;
   $("chkLoop").checked=S.loop;$("chkRhythm").checked=S.rhythm;$("chkBass").checked=S.bass;$("chkWander").checked=S.wander;$("chkSpin").checked=S.spin;$("chkTouch").checked=!!S.touch;$("chkSnap").checked=!!S.snapBars;$("chkKeepLoop").checked=S.keepLoop!==false;$("chkMidiMute").checked=!!S.midiMute;$("chkMidiClock").checked=!!S.midiClock;
-  $("outTempo").textContent=S.tempo;$("outCut").textContent=S.cut+" Å";$("outSep").textContent=S.sep;
+  $("outTempo").textContent=S.tempo;$("outCut").textContent=cutLabel();$("outSep").textContent=S.sep;
 }
 function recompose(){ const frac=total?pos/total:0, i=cur?resAt(pos):0; compose(); if(cur){pos=Math.min(total-0.01,startBeat[i]+(frac>0?0.001:0)); if(!frac) pos=0; resync(); showStats(); lastRes=-1;} }
 const on=(id,ev,f)=>$(id).addEventListener(ev,f);
@@ -2692,7 +1805,7 @@ if(midiOK&&window.AudioContext&&AudioContext.prototype.setSinkId&&navigator.medi
 on("btnAudioOut","click",()=>fillAudioOuts(true));
 on("selAudioOut","change",async e=>{ audio(); try{ await ctx.setSinkId(e.target.value); $("midiMsg").textContent=e.target.value?"Sound now goes to "+e.target.selectedOptions[0].textContent+".":"Sound goes to the system default output."; }catch(err){ $("midiMsg").textContent="Could not switch the audio output."; } });
 on("chkKeepLoop","change",e=>{S.keepLoop=e.target.checked;});
-on("rngCut","input",e=>{S.cut=+e.target.value;$("outCut").textContent=S.cut+" Å";recompose();});
+on("rngCut","input",e=>{S.cut=+e.target.value;recompose();$("outCut").textContent=cutLabel();});
 on("rngSep","input",e=>{S.sep=+e.target.value;$("outSep").textContent=S.sep;recompose();});
 on("rngVol","input",e=>{S.vol=+e.target.value;if(master)master.gain.value=S.silent?0:S.vol/100*0.9;});
 on("chkLoop","change",e=>{S.loop=e.target.checked; preWrap=false; loopUI();});
@@ -2747,7 +1860,6 @@ on("chkSnap","change",e=>{S.snapBars=e.target.checked; preWrap=false; loopUI();}
 on("scatter","mousemove",e=>{const q=scPick(e);if(q!==scHover){scHover=q;drawScatter();}});
 on("scatter","mouseleave",()=>{scHover=null;drawScatter();});
 on("scatter","click",e=>{const q=scPick(e);if(q)load(q.P.id,true);});
-on("txtUni","input",e=>{const v=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");$("lnkUni").href=v?"https://alphafold.ebi.ac.uk/entry/"+v:"https://alphafold.ebi.ac.uk/";$("lnkUni").textContent=v?"Open "+v+" in AlphaFold DB":"Open in AlphaFold DB";});
 on("fileIn","change",async e=>{const f=e.target.files[0];if(!f)return;try{addCustom(f.name,await f.text());$("ownMsg").textContent="Loaded "+f.name+".";}catch(err){$("ownMsg").textContent=err.message;}e.target.value="";});
 addEventListener("dragover",e=>e.preventDefault());
 addEventListener("drop",async e=>{e.preventDefault();const f=e.dataTransfer?.files?.[0];if(!f)return;try{addCustom(f.name,await f.text());$("ownMsg").textContent="Loaded "+f.name+".";}catch(err){$("ownMsg").textContent=err.message;}});
@@ -2777,7 +1889,7 @@ function frame(t){
   if(heat){const k=Math.exp(-dt*(sw.active?2.2:3.2));for(let j=0;j<heat.length;j++)heat[j]*=k; if(!playing&&!sw.active) heat[i]=Math.max(heat[i],0.85);}
   paintTube(pos!==lastPos||sw.active);
   const pulse=1+0.18*Math.sin(t/110); glow.material.opacity=playing?0.75*pulse:0.6;
-  controls.autoRotate=S.spin&&!sw.active&&!matchMedia("(prefers-reduced-motion:reduce)").matches; controls.update(); renderer.render(scene,camera); if(curBall){XV.copy(curBall.position).project(camera);const b=renderer.domElement;$("xh").style.top=Math.round((1-XV.y)/2*b.clientHeight)+"px";$("xv").style.left=Math.round((XV.x+1)/2*b.clientWidth)+"px";} spFrame();
+  controls.autoRotate=S.spin&&!sw.active&&!matchMedia("(prefers-reduced-motion:reduce)").matches; controls.update(); viewFrame(); renderer.render(scene,camera); if(curBall){XV.copy(curBall.position).project(camera);const b=renderer.domElement;$("xh").style.top=Math.round((1-XV.y)/2*b.clientHeight)+"px";$("xv").style.left=Math.round((XV.x+1)/2*b.clientWidth)+"px";} spFrame();
   if(pos!==lastPos||playing||sw.active){drawCmap();drawOver();drawRoll();lastPos=pos;}
 }
 
@@ -2785,16 +1897,14 @@ function frame(t){
 async function start(saved){
   if(saved&&saved.S) Object.assign(S,saved.S);
   if(!S.mix||!S.mix.t||S.mix.t.length!==5) S.mix=defaultMix();
-  fillControls(); buildMixer(); initMut(); initCues(); addHelp();
+  fillControls(); buildMixer(); initMut(); addHelp(); initCues();
   try{ init3d(); }catch(e){ $("rdSub").textContent="3D view is not available in this browser."; renderer=null; }
-  try{
-    if(window.STRUCTURES) LIB=window.STRUCTURES.map(prep);
-    else{ const r=await fetch("structures.json"); if(!r.ok) throw new Error(r.status); LIB=(await r.json()).map(prep); }
-  }catch(e){ $("nowName").textContent="Structures could not be loaded"; $("nowTag").textContent="Load a .pdb or .cif file below to continue"; return; }
-  if(!renderer){ build3d=()=>{}; mark3d=()=>{}; paintTube=()=>{}; recolorBase=()=>{}; }
+  if(!window.GALAXIES||!window.PLANETS){ $("nowName").textContent="The catalogues in data/ could not be loaded"; return; }
+  setWorld(STORE.get("world","g")==="p"?"p":"g",true); syncControls(); initUniverse();
+  if(!renderer){ build3d=()=>{}; mark3d=()=>{}; paintTube=()=>{}; recolorBase=()=>{}; showGhostB=()=>{}; }
   load(S.id,false);
   try{ initSpace(); }catch(e){ console.error(e); $("spLead").textContent="The 3D map could not start in this browser."; }
-  try{ AT=AT||window.ATLAS||null; initEvo(); evoSync(); }catch(e){ console.error(e); }
+  try{ initEvo(); }catch(e){ console.error(e); }
   requestAnimationFrame(frame);
   if(!renderer) setInterval(()=>{ if(!cur) return; if(playing&&ctx) pos=(ctx.currentTime-t0)/spb(); const i=resAt(Math.min(pos,total-0.001)); if(i!==lastRes){lastRes=i;onResidue(i);} drawAll(); },40);
 }
